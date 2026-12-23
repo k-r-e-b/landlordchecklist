@@ -59,9 +59,10 @@ function prerenderPages(ctx: SiteContext): Plugin {
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: buildRobots(ctx) });
     },
     writeBundle(options, bundle) {
-      // Service worker with a precache list of every page and asset in this build.
+      // Service worker with a precache list of every page and asset in this build. Only the Latin
+      // upright font is precached; the other subsets are cached on first use.
       const files = Object.keys(bundle)
-        .filter((f) => /\.(html|js|css|svg)$/.test(f))
+        .filter((f) => /\.(html|js|css|svg)$/.test(f) || /-latin-wght-normal-[\w-]+\.woff2$/.test(f))
         .map((f) => f.replace(/(^|\/)index\.html$/, '$1'))
         .concat(['favicon.svg'])
         .filter((f, i, all) => all.indexOf(f) === i)
