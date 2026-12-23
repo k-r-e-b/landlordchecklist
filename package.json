@@ -1,0 +1,25 @@
+{
+  "name": "landlord-register-ready",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Private, in-browser organiser for landlords in England preparing for the PRS Database (Register your rental property).",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:dist": "vitest run tests/dist.test.ts"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "happy-dom": "^21.0.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

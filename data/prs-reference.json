@@ -1,0 +1,742 @@
+{
+  "checked_date": "2026-12-19",
+  "service_name": "Register your rental property (Private Rented Sector Database)",
+  "jurisdiction": "England only. Scotland, Wales and Northern Ireland have separate landlord registration schemes.",
+  "sources": [
+    {
+      "url": "https://www.gov.uk/register-your-rental-property",
+      "title": "GOV.UK: Register your rental property",
+      "page_updated": "2026-12-15",
+      "checked": "2026-12-19",
+      "used_for": [
+        "regions and dates",
+        "fee",
+        "penalties",
+        "required information (public grouping)"
+      ]
+    },
+    {
+      "url": "https://www.gov.uk/guidance/register-your-rental-property-service-guidance-for-landlords",
+      "title": "GOV.UK: Register your rental property service: guidance for landlords",
+      "page_updated": "2026-12-15",
+      "checked": "2026-12-19",
+      "used_for": [
+        "who must register",
+        "exception",
+        "early registration",
+        "28-day rule",
+        "fee formula and examples",
+        "renewal",
+        "penalties",
+        "HMO one registration"
+      ]
+    },
+    {
+      "url": "https://www.gov.uk/guidance/register-your-rental-property-service-guidance-for-letting-agents-and-property-managers",
+      "title": "GOV.UK: Register your rental property service: guidance for letting agents and property managers",
+      "page_updated": "2026-10-29",
+      "checked": "2026-12-19",
+      "used_for": [
+        "which Part 2 details an agent can provide"
+      ]
+    },
+    {
+      "url": "https://www.gov.uk/guidance/register-your-rental-property-service-guidance-for-third-parties",
+      "title": "GOV.UK: Register your rental property service: guidance for third parties",
+      "page_updated": "2026-10-29",
+      "checked": "2026-12-19",
+      "used_for": [
+        "representatives acting for a landlord"
+      ]
+    },
+    {
+      "url": "https://www.legislation.gov.uk/uksi/2026/1246/made",
+      "title": "The Private Rented Sector Database Regulations 2026 (SI 2026/1246), made 24 Nov 2026",
+      "checked": "2026-12-19",
+      "used_for": [
+        "Schedule 1 region extents",
+        "Schedule 2 landlord items (19)",
+        "Schedule 3 dwelling items (7 + 10)",
+        "supported exempt accommodation exception"
+      ]
+    },
+    {
+      "url": "https://www.kammadata.com/prs-database/information-required/",
+      "title": "Kamma: What information does the PRS database ask for?",
+      "page_updated": "2026-11-30",
+      "checked": "2026-12-19",
+      "used_for": [
+        "cross-check of 19 + 17 items"
+      ]
+    },
+    {
+      "url": "https://prsfee.co.uk/",
+      "title": "prsfee.co.uk: PRS database fee and registration dates",
+      "checked": "2026-12-19",
+      "used_for": [
+        "cross-check of dates and pro-rata fee examples"
+      ]
+    },
+    {
+      "url": "https://www.gov.uk/government/publications/register-your-rental-property-landlord-privacy-notice",
+      "title": "GOV.UK: Register your rental property: landlord privacy notice",
+      "checked": "2026-12-19",
+      "used_for": [
+        "link only"
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "order": 1,
+      "slug": "west-midlands",
+      "name": "West Midlands",
+      "postcodes_io_region": "West Midlands",
+      "name_aliases": [
+        "West Midlands"
+      ],
+      "registration_opens": "2026-12-15",
+      "deadline": "2027-03-14",
+      "deadline_note": "Register before midnight on the deadline date.",
+      "council_areas_summary": "Birmingham, Coventry, Dudley, Herefordshire, Sandwell, Shropshire, Solihull, Staffordshire, Stoke-on-Trent, Telford and Wrekin, Walsall, Warwickshire, Wolverhampton, Worcestershire"
+    },
+    {
+      "order": 2,
+      "slug": "east-of-england",
+      "name": "East of England",
+      "postcodes_io_region": "East of England",
+      "name_aliases": [
+        "East of England"
+      ],
+      "registration_opens": "2027-01-15",
+      "deadline": "2027-04-14",
+      "deadline_note": "Register before midnight on the deadline date.",
+      "council_areas_summary": "Bedford, Cambridgeshire, Central Bedfordshire, Essex, Hertfordshire, Luton, Norfolk, Peterborough, Southend-on-Sea, Suffolk, Thurrock"
+    },
+    {
+      "order": 3,
+      "slug": "east-midlands",
+      "name": "East Midlands",
+      "postcodes_io_region": "East Midlands",
+      "name_aliases": [
+        "East Midlands"
+      ],
+      "registration_opens": "2027-02-15",
+      "deadline": "2027-05-14",
+      "deadline_note": "Register before midnight on the deadline date.",
+      "council_areas_summary": "Derby, Derbyshire, Leicester, Leicestershire, Lincolnshire, North Northamptonshire, Nottingham, Nottinghamshire, Rutland, West Northamptonshire"
+    },
+    {
+      "order": 4,
+      "slug": "south-east",
+      "name": "South East",
+      "postcodes_io_region": "South East",
+      "name_aliases": [
+        "South East"
+      ],
+      "registration_opens": "2027-03-15",
+      "deadline": "2027-06-14",
+      "deadline_note": "Register before midnight on the deadline date.",
+      "council_areas_summary": "Bracknell Forest, Brighton & Hove, Buckinghamshire, East Sussex, Hampshire, Isle of Wight, Kent, Medway, Milton Keynes, Oxfordshire, Portsmouth, Reading, Slough, Southampton, Surrey, West Berkshire, West Sussex, Windsor and Maidenhead, Wokingham"
+    },
+    {
+      "order": 5,
+      "slug": "yorkshire-and-the-humber",
+      "name": "Yorkshire and the Humber",
+      "postcodes_io_region": "Yorkshire and The Humber",
+      "name_aliases": [
+        "Yorkshire and The Humber",
+        "Yorkshire and Humberside",
+        "Yorkshire and Humber"
+      ],
+      "registration_opens": "2027-04-15",
+      "deadline": "2027-07-14",
+      "deadline_note": "Register before midnight on the deadline date.",
+      "council_areas_summary": "Barnsley, Bradford, Calderdale, York, Doncaster, East Riding of Yorkshire, Kingston upon Hull, Kirklees, Leeds, North East Lincolnshire, North Lincolnshire, North Yorkshire, Rotherham, Sheffield, Wakefield"
+    },
+    {
+      "order": 6,
+      "slug": "north-west",
+      "name": "North West",
+      "postcodes_io_region": "North West",
+      "name_aliases": [
+        "North West"
+      ],
+      "registration_opens": "2027-05-15",
+      "deadline": "2027-08-14",
+      "deadline_note": "Register before midnight on the deadline date.",
+      "council_areas_summary": "Blackburn with Darwen, Blackpool, Bolton, Bury, Cheshire East, Cheshire West and Chester, Cumberland, Halton, Knowsley, Lancashire, Liverpool, Manchester, Oldham, Rochdale, St Helens, Salford, Sefton, Stockport, Tameside, Trafford, Warrington, Westmorland and Furness, Wigan, Wirral"
+    },
+    {
+      "order": 7,
+      "slug": "north-east",
+      "name": "North East",
+      "postcodes_io_region": "North East",
+      "name_aliases": [
+        "North East"
+      ],
+      "registration_opens": "2027-06-15",
+      "deadline": "2027-09-14",
+      "deadline_note": "Register before midnight on the deadline date.",
+      "council_areas_summary": "Darlington, Durham, Gateshead, Hartlepool, Middlesbrough, Newcastle upon Tyne, North Tyneside, Northumberland, Redcar and Cleveland, South Tyneside, Stockton-on-Tees, Sunderland"
+    },
+    {
+      "order": 8,
+      "slug": "london",
+      "name": "London",
+      "postcodes_io_region": "London",
+      "name_aliases": [
+        "London"
+      ],
+      "registration_opens": "2027-07-15",
+      "deadline": "2027-10-14",
+      "deadline_note": "Register before midnight on the deadline date.",
+      "council_areas_summary": "City of London and the 32 London boroughs"
+    },
+    {
+      "order": 9,
+      "slug": "south-west",
+      "name": "South West",
+      "postcodes_io_region": "South West",
+      "name_aliases": [
+        "South West"
+      ],
+      "registration_opens": "2027-08-15",
+      "deadline": "2027-11-14",
+      "deadline_note": "Register before midnight on the deadline date.",
+      "council_areas_summary": "Bath & North East Somerset, Bournemouth, Christchurch and Poole, Bristol, Cornwall, Isles of Scilly, Devon, Dorset, Gloucestershire, North Somerset, Plymouth, Somerset, South Gloucestershire, Swindon, Torbay, Wiltshire"
+    }
+  ],
+  "region_rules": {
+    "window_length": "Each region has a 3-month registration period.",
+    "deadline_time": "The deadline is before midnight on the end date.",
+    "early_registration_allowed": true,
+    "early_registration_note": "GOV.UK landlord guidance: you can register your rental properties before their region's start date, and landlords with properties in several regions can register them together, as long as none is registered after its region's end date.",
+    "rollout_period": {
+      "start": "2026-12-15",
+      "end": "2027-11-14"
+    },
+    "occupied_only_during_rollout": "During the rollout (15 Dec 2026 to 14 Nov 2027) you only have to register properties that are currently let, or that become let during this period. In future, unoccupied properties will have to be registered before being marketed.",
+    "region_lookup_hint": "GOV.UK: use your property's postcode to check the relevant council, then see 'Regions of England and their local councils'."
+  },
+  "who_must_register": {
+    "rule": "Private landlords renting out a property in England that is currently occupied by tenants on an assured or regulated tenancy, including organisations acting as private landlords and landlords living outside the UK.",
+    "joint_landlords": "Each joint landlord must register. One joint landlord registers the property and invites the other joint landlords.",
+    "partnerships": "Members of English business partnerships register as individuals (joint landlords). LLPs and Scottish partnerships register as organisations.",
+    "exceptions": [
+      {
+        "text": "You do not need to register if you operate a tenancy that is included in the meaning of supported exempt accommodation in section 12 of the Supported Housing (Regulatory Oversight) Act 2023.",
+        "source": "https://www.gov.uk/guidance/register-your-rental-property-service-guidance-for-landlords"
+      }
+    ],
+    "hmo": "An HMO with an HMO licence gets one registration for the whole property, not one per room."
+  },
+  "fees": {
+    "annual_fee_per_property_gbp": 65,
+    "vat": "Not subject to VAT.",
+    "basis": "Per property, not per landlord. Each property is paid for separately.",
+    "not_charged_for": [
+      "your landlord registration",
+      "any updates to your landlord or property records"
+    ],
+    "payment_methods": [
+      "debit or credit card",
+      "Apple Pay",
+      "Google Pay"
+    ],
+    "agent_cannot_pay": "Payment cannot be delegated to a letting or managing agent.",
+    "tax_deductible": "GOV.UK says the service fee is tax-deductible.",
+    "renewal": "Renew every year. The renewal date for all your properties is 1 year from when you registered your first property.",
+    "rollout_prorata": {
+      "applies": "During the rollout the fee is pro-rated so that days before 15 November 2027 are not charged.",
+      "charging_starts": "2027-11-15",
+      "formula": "(fee / year_length) * (remaining_days - free_days)",
+      "variables": {
+        "fee": "£65 per year",
+        "year_length": "365 or 366 (leap year)",
+        "remaining_days": "days until the next renewal date",
+        "free_days": "days until charging starts; during the rollout, days before 15 November 2027"
+      },
+      "rounding": "Always rounded down if there are more than 2 decimal places.",
+      "official_examples": [
+        {
+          "registration_date": "2026-12-15",
+          "calculation": "(65/365)*(365-335) = 5.3425…",
+          "fee_gbp": 5.34
+        },
+        {
+          "registration_date": "2027-06-25",
+          "calculation": "(65/366)*(366-143) = 39.6038…",
+          "fee_gbp": 39.6
+        }
+      ]
+    },
+    "fee_exemptions": "None found. Neither the GOV.UK pages nor SI 2026/1246 (which leaves fee amounts to the database operator) lists a reduced fee or fee exemption for any landlord."
+  },
+  "penalties": [
+    {
+      "text": "Up to £7,000 for failing to register yourself and your property.",
+      "amount_gbp_max": 7000,
+      "source": "https://www.gov.uk/register-your-rental-property"
+    },
+    {
+      "text": "Up to £40,000, or prosecution, for knowingly or recklessly providing false or misleading information, or for committing, continuing or repeated breaches of certain requirements.",
+      "amount_gbp_max": 40000,
+      "source": "https://www.gov.uk/guidance/register-your-rental-property-service-guidance-for-landlords"
+    },
+    {
+      "text": "From 15 December 2026 tenants can apply for Rent Repayment Orders for false or misleading information or continuing/repeated breaches, once the registration period for their area has opened.",
+      "source": "https://www.gov.uk/guidance/register-your-rental-property-service-guidance-for-landlords"
+    },
+    {
+      "text": "Your local authority may take enforcement action.",
+      "source": "https://www.gov.uk/guidance/register-your-rental-property-service-guidance-for-landlords"
+    }
+  ],
+  "deadlines_after_registration": {
+    "part2_within_days": 28,
+    "part2_rule": "Tenancy and health and safety information can be given with the property details or within 28 days after submitting the registration. If it is not provided within 28 days, the property registration may be deactivated.",
+    "updates_within_days": 28,
+    "updates_rule": "Update any information that changes or expires within 28 days of that change or expiry. Updates are free."
+  },
+  "access": {
+    "login": "GOV.UK One Login (you can create one if you do not have one). Identity can be proved with a passport or driving licence.",
+    "paper": "A paper form can be requested if you cannot register online.",
+    "helpdesk": {
+      "phone": "0303 444 7000",
+      "email": "registerrentalproperty@communities.gov.uk",
+      "hours": "Monday to Friday, 9am to 6pm (except public holidays)"
+    },
+    "service_url": "https://register-your-rental-property.service.gov.uk/register-as-a-landlord"
+  },
+  "required_information": {
+    "note": "Grouped as GOV.UK's start page groups them. The regulation_items list gives the full 19 landlord + 17 dwelling items from SI 2026/1246 Schedules 2 and 3 (36 items, matching Kamma's count). The app checklist should be built from regulation_items, with GOV.UK wording shown to users.",
+    "govuk_groups": [
+      {
+        "id": "landlord_individual",
+        "title": "Your details (individual landlord)",
+        "due": "at_entry",
+        "items": [
+          "full name and date of birth",
+          "phone number and email address",
+          "home address"
+        ]
+      },
+      {
+        "id": "landlord_organisation",
+        "title": "Your details (registering on behalf of an organisation)",
+        "due": "at_entry",
+        "items": [
+          "your full name, date of birth, phone number and email address",
+          "the organisation's name, address, email address and phone number",
+          "the type of organisation (such as a company or charity)",
+          "details for the main contact person at the organisation",
+          "the Companies House number or Charity Commission registration details (if applicable)",
+          "contact details for trustees, directors, or governing body members (if applicable)",
+          "date of birth of the lead trustee, if registering a trust and the lead trustee is an individual not a corporation"
+        ]
+      },
+      {
+        "id": "property_must_give",
+        "title": "Information you must give (each property)",
+        "due": "at_entry",
+        "items": [
+          "the address of the property",
+          "correspondence address (international landlords can use the address of their letting agent, property manager or solicitor, based in England or Wales)",
+          "the property type (such as flat or house) and number of bedrooms",
+          "if the property is occupied"
+        ]
+      },
+      {
+        "id": "ownership_management",
+        "title": "Ownership and management of the property",
+        "due": "at_entry",
+        "items": [
+          "if there's a joint landlord and their email address",
+          "whether you own the property through a freehold or leasehold, or if you do not own the property",
+          "if you share the freehold, own a leasehold or do not own the property: the freeholder's name, email or postal address (if you have it)",
+          "if there is anyone else in the property's ownership chain (for example your lease is not directly with the freeholder, or a 'rent to rent' arrangement)",
+          "if there is a property manager: their name and email address"
+        ]
+      },
+      {
+        "id": "tenancy_safety",
+        "title": "Information you or your letting agent or property manager must give",
+        "due": "at_entry_or_within_28_days",
+        "items": [
+          "tenancy details, including number of households and number of tenants",
+          "how much the rent is, how often the rent is paid and whether bills are included",
+          "whether the property is furnished or unfurnished",
+          "licensing information, for example if it's a house in multiple occupation (HMO) or has a selective licence",
+          "gas safety certificate and the issue date",
+          "Electrical Installation Condition Report (EICR) and the expiry date, or Electrical Installation Certificate (EIC) and the issue date",
+          "energy performance certificate (EPC) number, if your details cannot be found on the EPC register",
+          "Minimum Energy Efficiency Standard (MEES) exemption details (if applicable)"
+        ]
+      }
+    ],
+    "regulation_items": {
+      "landlord_schedule_2": [
+        {
+          "id": "l_ind_name",
+          "label": "Name",
+          "applies_to": "individual",
+          "ref": "Sch 2 para 1"
+        },
+        {
+          "id": "l_ind_dob",
+          "label": "Date of birth",
+          "applies_to": "individual",
+          "ref": "Sch 2 para 2",
+          "sensitive": true
+        },
+        {
+          "id": "l_ind_address",
+          "label": "Residential address",
+          "applies_to": "individual",
+          "ref": "Sch 2 para 3",
+          "sensitive": true
+        },
+        {
+          "id": "l_ind_phone",
+          "label": "Telephone number",
+          "applies_to": "individual",
+          "ref": "Sch 2 para 4"
+        },
+        {
+          "id": "l_ind_email",
+          "label": "Email address",
+          "applies_to": "individual",
+          "ref": "Sch 2 para 5"
+        },
+        {
+          "id": "l_org_name",
+          "label": "Name of organisation, or description by which it is known",
+          "applies_to": "organisation",
+          "ref": "Sch 2 para 6"
+        },
+        {
+          "id": "l_org_type",
+          "label": "Type of legal entity",
+          "applies_to": "organisation",
+          "ref": "Sch 2 para 7"
+        },
+        {
+          "id": "l_org_address",
+          "label": "Address (not a PO Box)",
+          "applies_to": "organisation",
+          "ref": "Sch 2 para 8"
+        },
+        {
+          "id": "l_org_phone",
+          "label": "Telephone number",
+          "applies_to": "organisation",
+          "ref": "Sch 2 para 9"
+        },
+        {
+          "id": "l_org_email",
+          "label": "Email address",
+          "applies_to": "organisation",
+          "ref": "Sch 2 para 10"
+        },
+        {
+          "id": "l_org_entrant",
+          "label": "Name, date of birth, email and telephone of the individual making the entry",
+          "applies_to": "organisation",
+          "ref": "Sch 2 para 11"
+        },
+        {
+          "id": "l_org_contact",
+          "label": "Nominated contact for the database: name, email, telephone",
+          "applies_to": "organisation",
+          "ref": "Sch 2 para 12"
+        },
+        {
+          "id": "l_org_ch",
+          "label": "Companies House registration number, if applicable",
+          "applies_to": "organisation",
+          "ref": "Sch 2 para 13",
+          "conditional": true
+        },
+        {
+          "id": "l_org_charity",
+          "label": "Charity number, if applicable",
+          "applies_to": "organisation",
+          "ref": "Sch 2 para 14",
+          "conditional": true
+        },
+        {
+          "id": "l_org_officers",
+          "label": "If no Companies House number: names, dates of birth and addresses of directors, trustees, partners or governing body members",
+          "applies_to": "organisation",
+          "ref": "Sch 2 para 15",
+          "conditional": true
+        },
+        {
+          "id": "l_org_lead_trustee",
+          "label": "If a trust: lead trustee's name, date of birth, address, email, telephone",
+          "applies_to": "organisation",
+          "ref": "Sch 2 para 16",
+          "conditional": true
+        },
+        {
+          "id": "l_rep_capacity",
+          "label": "Whether the entry is made in a representative capacity (power of attorney, personal representative, deputy, etc.)",
+          "applies_to": "representative",
+          "ref": "Sch 2 para 17",
+          "conditional": true
+        },
+        {
+          "id": "l_rep_details",
+          "label": "Name, address, telephone and email of that representative",
+          "applies_to": "representative",
+          "ref": "Sch 2 para 18",
+          "conditional": true
+        },
+        {
+          "id": "l_rep_evidence",
+          "label": "Certified or sealed copy of evidence of authority",
+          "applies_to": "representative",
+          "ref": "Sch 2 para 19",
+          "conditional": true
+        }
+      ],
+      "dwelling_schedule_3_part_1": [
+        {
+          "id": "p_address",
+          "label": "Address of dwelling",
+          "ref": "Sch 3 Pt 1 para 1"
+        },
+        {
+          "id": "p_landlord_correspondence",
+          "label": "Landlord's name, correspondence address in England or Wales (not a PO Box), and email for the dwelling",
+          "ref": "Sch 3 Pt 1 para 2"
+        },
+        {
+          "id": "p_ownership_type",
+          "label": "Ownership type",
+          "ref": "Sch 3 Pt 1 para 3",
+          "govuk_wording": "whether you own the property through a freehold or leasehold, or if you do not own the property"
+        },
+        {
+          "id": "p_dwelling_type",
+          "label": "Dwelling type (e.g. detached, semi-detached, terraced or flat)",
+          "ref": "Sch 3 Pt 1 para 4"
+        },
+        {
+          "id": "p_bedrooms",
+          "label": "Number of bedrooms",
+          "ref": "Sch 3 Pt 1 para 5"
+        },
+        {
+          "id": "p_let",
+          "label": "Whether the dwelling is currently let",
+          "ref": "Sch 3 Pt 1 para 6",
+          "govuk_wording": "if the property is occupied"
+        },
+        {
+          "id": "p_freeholder_superior_manager",
+          "label": "Name and email of the freehold owner, any other superior landlord, or the property manager (GOV.UK also covers joint landlord and their email)",
+          "ref": "Sch 3 Pt 1 para 7"
+        }
+      ],
+      "dwelling_schedule_3_part_2": [
+        {
+          "id": "t_occupants",
+          "label": "Number of occupants",
+          "ref": "Sch 3 Pt 2 para 8",
+          "agent_can_provide": true
+        },
+        {
+          "id": "t_households",
+          "label": "Number of households",
+          "ref": "Sch 3 Pt 2 para 9",
+          "agent_can_provide": true
+        },
+        {
+          "id": "t_licence",
+          "label": "Whether an HMO, additional or selective licence is required, and licence numbers if available",
+          "ref": "Sch 3 Pt 2 para 10",
+          "agent_can_provide": true
+        },
+        {
+          "id": "t_gas_copy",
+          "label": "Gas safety record copy, if one exists (only if the dwelling has a gas supply)",
+          "ref": "Sch 3 Pt 2 para 11(a)",
+          "agent_can_provide": true,
+          "conditional": true,
+          "certificate": "gas"
+        },
+        {
+          "id": "t_gas_issue",
+          "label": "Gas safety record issue date (only if the dwelling has a gas supply)",
+          "ref": "Sch 3 Pt 2 para 11(b)",
+          "agent_can_provide": true,
+          "conditional": true,
+          "certificate": "gas"
+        },
+        {
+          "id": "t_eicr_copy",
+          "label": "EICR copy, if one exists, or appropriate EIC",
+          "ref": "Sch 3 Pt 2 para 12(a)",
+          "agent_can_provide": true,
+          "certificate": "electrical"
+        },
+        {
+          "id": "t_eicr_date",
+          "label": "EICR expiry date, or EIC issue date",
+          "ref": "Sch 3 Pt 2 para 12(b)",
+          "agent_can_provide": true,
+          "certificate": "electrical"
+        },
+        {
+          "id": "t_epc",
+          "label": "Whether the landlord had to give the current tenant a valid EPC, and a copy of the most recent EPC if one exists (GOV.UK: EPC number if details cannot be found on the EPC register)",
+          "ref": "Sch 3 Pt 2 para 13",
+          "agent_can_provide": true,
+          "certificate": "epc"
+        },
+        {
+          "id": "t_tenancy_start",
+          "label": "If the most recent EPC is no longer valid: start date of the current tenancy",
+          "ref": "Sch 3 Pt 2 para 14",
+          "conditional": true
+        },
+        {
+          "id": "t_mees",
+          "label": "If the EPC rating is below the minimum: whether there is a registered MEES exemption, and its type",
+          "ref": "Sch 3 Pt 2 para 15",
+          "conditional": true
+        },
+        {
+          "id": "t_rent",
+          "label": "Rent charged and how often it is paid",
+          "ref": "Sch 3 Pt 2 para 16(a)",
+          "agent_can_provide": true
+        },
+        {
+          "id": "t_rent_bills",
+          "label": "Whether rent includes utilities, and which",
+          "ref": "Sch 3 Pt 2 para 16(b)",
+          "agent_can_provide": true
+        },
+        {
+          "id": "t_furnished",
+          "label": "Furnished, partly furnished or unfurnished",
+          "ref": "Sch 3 Pt 2 para 17",
+          "agent_can_provide": true
+        }
+      ],
+      "counts": {
+        "landlord": 19,
+        "dwelling_part_1": 7,
+        "dwelling_part_2": 10,
+        "total": 36,
+        "checklist_rows": {
+          "landlord": 19,
+          "dwelling_part_1": 7,
+          "dwelling_part_2": 13,
+          "total": 39
+        },
+        "note": "Part 2 has 10 regulation paragraphs (8-17), split here into 13 checklist rows because gas (11a/11b), electrical (12a/12b) and rent (16a/16b) each have two sub-items."
+      }
+    }
+  },
+  "postcode_lookup": {
+    "provider": "postcodes.io",
+    "endpoint": "https://api.postcodes.io/postcodes/{postcode}",
+    "free": true,
+    "api_key_required": false,
+    "cors": "access-control-allow-origin: * (verified 2026-12-19)",
+    "region_field": "result.region",
+    "country_field": "result.country",
+    "region_name_mapping_note": "postcodes.io returns 'Yorkshire and The Humber' (capital T). Match case-insensitively against name and name_aliases.",
+    "terminated_postcodes": "A retired postcode returns HTTP 404 with a 'terminated' object and no region (e.g. B1 1AA, terminated Aug 2010). Show 'postcode not found, choose your region instead'.",
+    "non_england": "Scotland, Wales and Northern Ireland return region null and their country name. Tell the user this service is for England and link the other nations' schemes.",
+    "other_nations_links": {
+      "Scotland": "https://landlordregistrationscotland.gov.uk/",
+      "Wales": "https://rentsmart.gov.wales/en/home/",
+      "Northern Ireland": "https://www.nidirect.gov.uk/articles/landlord-registration-scheme"
+    },
+    "verified_samples": [
+      {
+        "postcode": "B1 1AA",
+        "status": 404,
+        "note": "Terminated Aug 2010; no region returned"
+      },
+      {
+        "postcode": "B1 1BB",
+        "status": 200,
+        "region": "West Midlands",
+        "country": "England"
+      },
+      {
+        "postcode": "CB2 1TN",
+        "status": 200,
+        "region": "East of England",
+        "country": "England"
+      },
+      {
+        "postcode": "NG1 1AA",
+        "status": 200,
+        "region": "East Midlands",
+        "country": "England"
+      },
+      {
+        "postcode": "RG1 1AX",
+        "status": 200,
+        "region": "South East",
+        "country": "England"
+      },
+      {
+        "postcode": "LS1 4AP",
+        "status": 200,
+        "region": "Yorkshire and The Humber",
+        "country": "England"
+      },
+      {
+        "postcode": "M1 1AE",
+        "status": 200,
+        "region": "North West",
+        "country": "England"
+      },
+      {
+        "postcode": "NE1 7RU",
+        "status": 200,
+        "region": "North East",
+        "country": "England"
+      },
+      {
+        "postcode": "SW1A 1AA",
+        "status": 200,
+        "region": "London",
+        "country": "England"
+      },
+      {
+        "postcode": "BS1 4ST",
+        "status": 200,
+        "region": "South West",
+        "country": "England"
+      },
+      {
+        "postcode": "EH1 1YZ",
+        "status": 200,
+        "region": null,
+        "country": "Scotland"
+      },
+      {
+        "postcode": "CF10 1EP",
+        "status": 200,
+        "region": null,
+        "country": "Wales"
+      },
+      {
+        "postcode": "BT1 5GS",
+        "status": 200,
+        "region": null,
+        "country": "Northern Ireland"
+      }
+    ],
+    "privacy_note": "Only the postcode is sent to postcodes.io. Always offer a manual region dropdown as a fallback (offline, API failure, or user preference)."
+  }
+}
