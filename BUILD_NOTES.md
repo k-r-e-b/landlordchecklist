@@ -69,6 +69,30 @@ The owner picked Concept 1 (`../design-concepts/concept-1.html`), with every ter
   and all 9 `dist/regions/<slug>/index.html` pages present. In headless Chrome every page has 0px horizontal overflow
   at 360–430px and 1280px, and all smoke checks pass against the live postcodes.io.
 
+## Redesign: "Plain service" (23 December 2026)
+
+The owner replaced the "quiet warm editorial / paper" look above with a plainer one, so the site reads as a
+straightforward public-information page. Nothing the site does has changed: same pages, same finder, same checklist,
+same data, same storage.
+
+- **Design system** (`src/styles/main.css`): white page, ink `#111111`, body grey `#333333`, one accent (forest
+  `#1E4D3B`, unchanged) and a pale grey `#F3F3F3` for panels and the footer. One typeface, **Atkinson Hyperlegible Next**
+  (made for low-vision readers, OFL-1.1), bundled from the `@fontsource-variable/atkinson-hyperlegible-next` dev
+  dependency and served from `/assets/`; nothing is fetched from a font CDN and the CSP is unchanged. Body text is 18px
+  (`html { font-size: 112.5% }`). Sections are separated by a 3px rule instead of cards; buttons and inputs have 4px
+  corners and 2px borders; labels such as "Needed at registration" are plain text, not pills.
+- **Removed:** the paper grid, the serif display type with an italic accent word, the centred hero, the uppercase
+  line above headings, pill buttons and tabs, the tick chips, decorative arrows on links, the coloured left border on
+  done items (now a tick before the label) and the padlock emoji in the sensitive-item note.
+- **Landing page:** left-aligned. The heading is now "Find your landlord registration deadline"; the postcode box has a
+  visible label and the hint sits above it (no placeholder). FAQs are one column of native `<details>`. The closing
+  section is "Get your details together before you register" with the free feature list as a two-column bullet list.
+- **Service worker:** the Latin font file is precached with the pages; the Latin Extended subset is cached on first use.
+- **Tailwind note:** Tailwind generates its own `container` utility for that class name, and utilities beat the
+  components layer, so the page width is set by an unlayered `.container` rule at the end of the components.
+- **Tests:** no test changed. `tests/design.test.ts` still guards the forest accent, the ban on orange/amber and the ban
+  on external fonts.
+
 ## v1 is free (changes made 21 December 2026)
 
 The owner decided to launch v1 **completely free** to test traffic and traction before adding any paid tier.
