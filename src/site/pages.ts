@@ -266,9 +266,8 @@ function landingPage(ctx: SiteContext): BuiltPage {
   const body = `
       <section class="hero">
         <div class="container">
-          <p class="eyebrow">PRS Database registration · England</p>
-          <h1 class="display">Register <em>calmly,</em><br /> before your deadline.</h1>
-          <p class="hero-sub">Find your date. Gather what GOV.UK asks for in one quiet checklist.</p>
+          <h1 class="display">Find your landlord registration deadline</h1>
+          <p class="hero-sub">Private landlords in England must register themselves and each let property on the new landlord database. ${esc(ref.region_rules.window_length)}</p>
           ${finderHtml()}
           ${localOnlyCallout(ctx)}
         </div>
@@ -284,7 +283,8 @@ function landingPage(ctx: SiteContext): BuiltPage {
       </div>
       ${faqHtml(faqs, { title: 'Good to know' })}
       <section class="cta-band" aria-labelledby="start">
-        <h2 id="start" class="h2">Ready in an <em>evening.</em></h2>
+        <h2 id="start" class="h2">Get your details together before you register</h2>
+        <p class="lead">Work through everything GOV.UK asks for, one section at a time. It is free and there is no account.</p>
         <div class="cta-row">${ctaApp(ctx)}</div>
         <h3 class="h3 mt-9" id="features">Everything is free</h3>
         <ul class="features" aria-labelledby="features">${FEATURES.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
@@ -340,9 +340,9 @@ function regionPage(ctx: SiteContext, region: Region): BuiltPage {
       <div class="container">
       ${breadcrumb(ctx, trail)}
       <section class="section-tight">
-        <p class="eyebrow">Region ${REGIONS.indexOf(region) + 1} of ${REGIONS.length} · Register your rental property</p>
         <h1 class="h1">${esc(region.name)} landlord registration deadline</h1>
         <p class="lead">Register on GOV.UK by <strong class="text-ink">${esc(deadline)}</strong> (before midnight).</p>
+        <p class="eyebrow">Region ${REGIONS.indexOf(region) + 1} of ${REGIONS.length} in the rollout of Register your rental property.</p>
         <div class="card facts facts-big" data-region-card="${esc(region.slug)}">
           <dl class="facts-list">
             <div><dt>Registration opens</dt><dd>${esc(opens)}</dd></div>
