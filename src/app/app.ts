@@ -619,7 +619,7 @@ export class App {
       : '';
     const valueInput = this.valueFieldHtml(item, st, base);
     const value = item.sensitive
-      ? `<div><p class="nudge"><span aria-hidden="true">🔒</span> This is sensitive. We suggest ticking "Have it" rather than typing it here. Values are never required.</p>
+      ? `<div><p class="nudge">This is sensitive. We suggest ticking "Have it" rather than typing it here. Values are never required.</p>
          <details class="sensitive-details"${st.value ? ' open' : ''}><summary>Add a value anyway</summary>${valueInput}</details></div>`
       : valueInput;
     let date = '';

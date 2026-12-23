@@ -181,7 +181,7 @@ function sourcesHtml(): string {
 }
 
 function ctaApp(ctx: SiteContext, region?: Region): string {
-  return `<a class="btn btn-primary btn-lg" href="${esc(href(ctx, appPath(region?.slug)))}">Start the free checklist <span aria-hidden="true">→</span></a>`;
+  return `<a class="btn btn-primary btn-lg" href="${esc(href(ctx, appPath(region?.slug)))}">Start the free checklist</a>`;
 }
 
 const LOCK_ICON = '<svg class="trust-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.25 7V5a2.75 2.75 0 0 1 5.5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
@@ -231,7 +231,7 @@ function checklistPreview(ctx: SiteContext): string {
               ? '<span class="tag">At registration</span>'
               : `<span class="tag tag-later">Within ${part2Days} days</span>`}</li>`).join('\n            ')}
           </ol>
-          <a class="link-arrow" href="${esc(href(ctx, 'what-information-do-i-need/'))}">See everything GOV.UK asks for <span aria-hidden="true">→</span></a>
+          <a class="link" href="${esc(href(ctx, 'what-information-do-i-need/'))}">See everything GOV.UK asks for</a>
         </section>`;
 }
 
@@ -247,7 +247,7 @@ function feeSummary(ctx: SiteContext): string {
             <div><dt>During the rollout</dt><dd>Pro-rata</dd></div>
             <div><dt>VAT</dt><dd>${esc(fees.vat.replace(/\.$/, ''))}</dd></div>
           </dl>
-          <a class="link-arrow" href="${esc(href(ctx, 'landlord-database-fee/'))}">How the fee works <span aria-hidden="true">→</span></a>
+          <a class="link" href="${esc(href(ctx, 'landlord-database-fee/'))}">How the fee works</a>
         </section>`;
 }
 
@@ -369,7 +369,7 @@ function regionPage(ctx: SiteContext, region: Region): BuiltPage {
             <div><dt>First property on ${esc(opens)}</dt><dd>${esc(formatGbp(feeOpen.gbp))}</dd></div>
             <div><dt>First property on ${esc(deadline)}</dt><dd>${esc(formatGbp(feeDeadline.gbp))}</dd></div>
           </dl>
-          <a class="link-arrow" href="${esc(href(ctx, 'landlord-database-fee/'))}">How the pro-rata fee works <span aria-hidden="true">→</span></a>
+          <a class="link" href="${esc(href(ctx, 'landlord-database-fee/'))}">How the pro-rata fee works</a>
         </section>
       </div>
       <section class="section" aria-labelledby="checklist">
