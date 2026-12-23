@@ -46,11 +46,11 @@ interface Faq {
   label?: string;
 }
 
-function faqHtml(items: Faq[], opts: { headingId?: string; title?: string; threeCols?: boolean } = {}): string {
+function faqHtml(items: Faq[], opts: { headingId?: string; title?: string } = {}): string {
   const id = opts.headingId ?? 'faq';
   return `<section class="section" aria-labelledby="${id}">
         <div class="sec-head"><h2 id="${id}" class="h2">${esc(opts.title ?? 'Questions')}</h2></div>
-        <div class="faq${opts.threeCols ? ' faq-3' : ''}">
+        <div class="faq">
           ${items
             .map((f) => `<details class="faq-item"><summary>${esc(f.label ?? f.q)}</summary><div class="faq-body"><p>${f.aHtml ?? esc(f.a)}</p></div></details>`)
             .join('\n          ')}
@@ -117,12 +117,12 @@ function finderHtml(): string {
   return `<div class="finder" id="finder" data-finder>
           <h2 class="sr-only" id="finder-heading">Find your deadline</h2>
           <form class="finder-form" data-finder-form novalidate aria-labelledby="finder-heading">
-            <label class="sr-only" for="finder-postcode">Property postcode</label>
+            <label class="finder-label" for="finder-postcode">Property postcode</label>
+            <p class="finder-hint" id="finder-postcode-hint">For example, B1 1BB. Only the postcode is sent, to postcodes.io, to look up the region.</p>
             <div class="finder-bar">
-              <input class="finder-input" id="finder-postcode" name="postcode" type="text" placeholder="Property postcode, e.g. B1 1BB" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" aria-describedby="finder-postcode-hint" maxlength="10" />
+              <input class="finder-input" id="finder-postcode" name="postcode" type="text" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" aria-describedby="finder-postcode-hint" maxlength="10" />
               <button class="btn btn-primary" type="submit">Find my deadline</button>
             </div>
-            <p class="finder-hint" id="finder-postcode-hint">Only the postcode is sent, to postcodes.io, to look up the region.</p>
           </form>
           <div class="finder-alt">
             <label for="finder-region">Or choose your region</label>
@@ -132,7 +132,7 @@ function finderHtml(): string {
             </select>
           </div>
           <div class="finder-result" data-finder-result aria-live="polite"></div>
-          <noscript><p class="finder-hint">The postcode finder needs JavaScript. The regions are listed below.</p></noscript>
+          <noscript><p class="finder-hint mt-3">The postcode finder needs JavaScript. The regions are listed below.</p></noscript>
         </div>`;
 }
 
@@ -224,7 +224,7 @@ function breadcrumbSchema(ctx: SiteContext, trail: { name: string; path: string 
 function checklistPreview(ctx: SiteContext): string {
   const rows = ref.required_information.regulation_items.counts.checklist_rows.total;
   return `<section class="card" aria-labelledby="checklist-preview">
-          <h2 class="h3" id="checklist-preview">Your checklist</h2>
+          <h2 class="h2" id="checklist-preview">Your checklist</h2>
           <p class="muted small">${SECTIONS.length} sections, ${rows} items, in the order GOV.UK asks.</p>
           <ol class="cl">
             ${SECTIONS.map((sec, i) => `<li><span class="cl-num" aria-hidden="true">${i + 1}</span><span class="cl-t">${esc(sec.title)}</span>${sec.due === 'at_entry'
@@ -239,7 +239,7 @@ function checklistPreview(ctx: SiteContext): string {
 function feeSummary(ctx: SiteContext): string {
   const example = fees.rollout_prorata.official_examples[0]!;
   return `<section class="card" aria-labelledby="fee-summary">
-          <h2 class="h3" id="fee-summary">The fee</h2>
+          <h2 class="h2" id="fee-summary">The fee</h2>
           <p class="fee-big"><span class="cur">£</span>${esc(fees.annual_fee_per_property_gbp)}</p>
           <p class="fee-unit">per property, per year</p>
           <dl class="kv">
@@ -282,12 +282,12 @@ function landingPage(ctx: SiteContext): BuiltPage {
         ${checklistPreview(ctx)}
         ${feeSummary(ctx)}
       </div>
-      ${faqHtml(faqs, { title: 'Good to know', threeCols: true })}
+      ${faqHtml(faqs, { title: 'Good to know' })}
       <section class="cta-band" aria-labelledby="start">
         <h2 id="start" class="h2">Ready in an <em>evening.</em></h2>
-        <div class="cta-row justify-center">${ctaApp(ctx)}</div>
-        <h3 class="eyebrow mt-8" id="features">Everything is free</h3>
-        <ul class="chips" aria-labelledby="features">${FEATURES.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+        <div class="cta-row">${ctaApp(ctx)}</div>
+        <h3 class="h3 mt-9" id="features">Everything is free</h3>
+        <ul class="features" aria-labelledby="features">${FEATURES.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
       </section>
       ${sourcesHtml()}
       </div>`;
@@ -357,12 +357,12 @@ function regionPage(ctx: SiteContext, region: Region): BuiltPage {
       </section>
       <div class="duo section">
         <section class="card" aria-labelledby="councils">
-          <h2 id="councils" class="h3">Council areas covered</h2>
+          <h2 id="councils" class="h2">Council areas covered</h2>
           <p>${esc(region.council_areas_summary)}.</p>
           <p class="small muted">${esc(ref.region_rules.region_lookup_hint)} You can also <a class="link" href="${esc(href(ctx, ''))}#finder">check a postcode</a>.</p>
         </section>
         <section class="card" aria-labelledby="fee">
-          <h2 id="fee" class="h3">Fee for ${esc(region.name)} landlords</h2>
+          <h2 id="fee" class="h2">Fee for ${esc(region.name)} landlords</h2>
           <p class="fee-big"><span class="cur">£</span>${esc(fees.annual_fee_per_property_gbp)}</p>
           <p class="fee-unit">per property, per year, pro-rated during the rollout</p>
           <dl class="kv">

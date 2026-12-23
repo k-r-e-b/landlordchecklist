@@ -45,7 +45,7 @@ const ENTRY_SRC: Record<PageMeta['entry'], string> = {
 };
 
 /** House outline with a forest-green tick (same drawing as public/favicon.svg). */
-const BRAND_MARK = '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><path d="M4 12 13 4l9 8v10H4z" fill="none" stroke="#1C1B19" stroke-width="1.6" stroke-linejoin="round"/><path d="m9.5 16 2.5 2.5 5-5" fill="none" stroke="#1E4D3B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BRAND_MARK = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 26 26"><path d="M4 12 13 4l9 8v10H4z" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round"/><path d="m9.5 16 2.5 2.5 5-5" fill="none" stroke="#1E4D3B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function navLink(meta: PageMeta, key: NonNullable<PageMeta['nav']>, url: string, text: string, extraClass = ''): string {
   const current = meta.nav === key ? ' aria-current="page"' : '';
@@ -63,7 +63,7 @@ export function renderPage(ctx: SiteContext, meta: PageMeta, body: string): stri
     <title>${esc(meta.title)}</title>
     <meta name="description" content="${esc(meta.description)}" />
     <link rel="canonical" href="${esc(url)}" />
-    <meta name="theme-color" content="#F6F2EA" />
+    <meta name="theme-color" content="#FFFFFF" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="${esc(APP_NAME)}" />
