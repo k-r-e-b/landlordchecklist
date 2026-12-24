@@ -4,6 +4,9 @@ export function regionPath(slug: string): string {
   return `regions/${slug}/`;
 }
 
+/** Who must register, including joint landlords, companies, HMOs, empty properties and the exception. */
+export const WHO_PATH = 'do-i-need-to-register/';
+
 /** Index of the council and city pages. */
 export const COUNCILS_PATH = 'councils/';
 

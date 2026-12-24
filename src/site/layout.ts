@@ -1,6 +1,6 @@
 import { APP_NAME, SOURCE_URL, feedbackMailto } from '../config.ts';
 import { esc, extLink, jsonLd } from './html.ts';
-import { COUNCILS_PATH, regionPath } from './routes.ts';
+import { COUNCILS_PATH, WHO_PATH, regionPath } from './routes.ts';
 import { INDEPENDENT_TEXT, LAST_CHECKED_TEXT, legalNoticeHtml } from './notice.ts';
 import { REGIONS } from '../lib/reference.ts';
 
@@ -137,6 +137,7 @@ export function renderFooter(ctx: SiteContext): string {
           <div>
             <h3 class="footer-title">Guides</h3>
             <ul class="footer-list">
+              <li><a href="${esc(href(ctx, WHO_PATH))}">Do I need to register?</a></li>
               <li><a href="${esc(href(ctx, 'what-information-do-i-need/'))}">What information do I need?</a></li>
               <li><a href="${esc(href(ctx, 'landlord-database-fee/'))}">Landlord database fee</a></li>
               <li><a href="${esc(href(ctx, COUNCILS_PATH))}">Deadlines by council</a></li>

@@ -17,7 +17,7 @@ import { esc, extLink } from './html.ts';
 import { canonical, href, renderPage, type PageMeta, type SiteContext } from './layout.ts';
 import { FEATURES } from './content.ts';
 import { regionOptionsHtml } from './finder-ui.ts';
-import { COUNCILS_PATH, appPath, councilPath, regionPath } from './routes.ts';
+import { COUNCILS_PATH, WHO_PATH, appPath, councilPath, regionPath } from './routes.ts';
 import { LAST_CHECKED_TEXT, LOCAL_ONLY_DETAIL, LOCAL_ONLY_LEAD, PRIVACY_PROMISE } from './notice.ts';
 
 export interface BuiltPage {
@@ -258,7 +258,7 @@ function landingPage(ctx: SiteContext): BuiltPage {
   const title = 'Landlord register deadline checker for England: PRS Database dates';
   const description = `Check your PRS Database deadline by postcode. Regional landlord registration dates under the Renters' Rights Act, plus a free checklist of what GOV.UK asks for.`;
   const faqs: Faq[] = [
-    { label: 'Who registers', q: 'Who has to register?', a: ref.who_must_register.rule },
+    { label: 'Who registers', q: 'Who has to register?', a: ref.who_must_register.rule, aHtml: `${esc(ref.who_must_register.rule)} <a class="link" href="${esc(href(ctx, WHO_PATH))}">Check if you need to register</a>` },
     { label: 'After you submit', q: 'Do I need tenancy and safety details straight away?', a: `${ref.deadlines_after_registration.part2_rule} ${ref.deadlines_after_registration.updates_rule}` },
     { label: 'Penalties', q: 'What happens if I do not register?', a: PENALTIES_TEXT },
     { label: 'Registering early', q: 'Can I register before my region opens?', a: ref.region_rules.early_registration_note },
@@ -355,6 +355,7 @@ function regionPage(ctx: SiteContext, region: Region): BuiltPage {
           </dl>
         </div>
         <p class="small muted">${esc(region.deadline_note)} GOV.UK says you can register before your region's start date.</p>
+        <p>Not sure if this applies to you? <a class="link" href="${esc(href(ctx, WHO_PATH))}">Check if you need to register</a></p>
         <div class="cta-row">${ctaApp(ctx, region)}</div>
         ${privacyCallout(ctx)}
       </section>
@@ -483,7 +484,7 @@ function councilPage(ctx: SiteContext, council: CouncilPage): BuiltPage {
           <p>${esc(ref.who_must_register.rule)}</p>
           <p>${esc(ref.who_must_register.joint_landlords)}</p>
           <p>${esc(ref.region_rules.occupied_only_during_rollout)}</p>
-          <a class="link" href="${esc(href(ctx, 'what-information-do-i-need/'))}#who">Partnerships, HMOs and the exception</a>
+          <a class="link" href="${esc(href(ctx, WHO_PATH))}">Partnerships, HMOs and the exception</a>
         </section>
         <section class="card" aria-labelledby="fee">
           <h2 id="fee" class="h2">Fee for a ${esc(name)} property</h2>
@@ -545,6 +546,73 @@ function councilsIndexPage(ctx: SiteContext): BuiltPage {
   return page(ctx, { path, title, description, entry: 'site', structuredData }, body);
 }
 
+function whoPage(ctx: SiteContext): BuiltPage {
+  const path = WHO_PATH;
+  const title = 'Do I need to register as a landlord? PRS Database rules, England';
+  const heading = 'Do I need to register my rental property?';
+  const description = 'Who must register on the PRS Database in England: the rules for joint landlords, companies, overseas landlords, HMOs and empty properties, plus the exception.';
+  const who = ref.who_must_register;
+  const exception = who.exceptions[0]!;
+  const groups = ref.required_information.govuk_groups;
+  // The end of the rule names organisations and landlords abroad. Fail the build if the data is reworded.
+  const alsoCovered = who.rule.split(', including ')[1];
+  const organisation = groups.find((g) => g.id === 'landlord_organisation');
+  const correspondence = groups.find((g) => g.id === 'property_must_give')?.items.find((i) => i.startsWith('correspondence address'));
+  if (!alsoCovered || !organisation || !correspondence) throw new Error('Expected wording missing from data/prs-reference.json');
+  const body = `
+      <div class="container">
+      ${breadcrumb(ctx, [{ name: 'Home', path: '' }, { name: 'Do I need to register?' }])}
+      <section class="section-tight">
+        <h1 class="h1">${esc(heading)}</h1>
+        <p class="lead"><strong>Who must register:</strong> ${esc(who.rule)}</p>
+      </section>
+      <section class="section" aria-labelledby="joint">
+        ${sectionHead('joint', 'Joint landlords')}
+        <p>${esc(who.joint_landlords)}</p>
+      </section>
+      <section class="section" aria-labelledby="partnerships">
+        ${sectionHead('partnerships', 'Partnerships and LLPs')}
+        <p>${esc(who.partnerships)}</p>
+      </section>
+      <section class="section" aria-labelledby="companies">
+        ${sectionHead('companies', 'Companies and landlords abroad')}
+        <p>The rule includes ${esc(alsoCovered)}</p>
+        <p>If you register on behalf of an organisation, GOV.UK asks for:</p>
+        <ul class="bullets">${organisation.items.map((i) => `<li>${esc(sentenceCase(i))}</li>`).join('')}</ul>
+        <p>For each property, you must also give a ${esc(correspondence)}.</p>
+        <p>See <a class="link" href="${esc(href(ctx, 'what-information-do-i-need/'))}">what information you need</a> in full.</p>
+      </section>
+      <section class="section" aria-labelledby="hmo">
+        ${sectionHead('hmo', 'Houses in multiple occupation (HMOs)')}
+        <p>${esc(who.hmo)}</p>
+      </section>
+      <section class="section" aria-labelledby="empty">
+        ${sectionHead('empty', 'Empty properties')}
+        <p>${esc(ref.region_rules.occupied_only_during_rollout)}</p>
+      </section>
+      <section class="section" aria-labelledby="exception">
+        ${sectionHead('exception', 'Exception: supported exempt accommodation')}
+        <p>${esc(exception.text)}</p>
+        <p>Source: ${extLink(exception.source, 'GOV.UK guidance for landlords')}. If you are not sure whether you need to register, check GOV.UK.</p>
+      </section>
+      <section class="section" aria-labelledby="outside-england">
+        ${sectionHead('outside-england', 'Properties outside England')}
+        <p>${esc(ref.jurisdiction)}</p>
+        <ul class="bullets">${Object.entries(ref.postcode_lookup.other_nations_links).map(([nation, url]) => `<li>${extLink(url, `${nation}: landlord registration scheme`)}</li>`).join('')}</ul>
+      </section>
+      <section class="section" aria-labelledby="when">
+        ${sectionHead('when', 'When to register, and what happens if you do not')}
+        <p>Your deadline depends on the region the property is in. ${esc(ref.region_rules.window_length)} See the <a class="link" href="${esc(href(ctx, ''))}#regions">deadlines by region</a> or <a class="link" href="${esc(href(ctx, COUNCILS_PATH))}">by council area</a>.</p>
+        <p>${esc(ref.region_rules.early_registration_note)}</p>
+        <h3 class="h3 mt-5">Penalties</h3>
+        <ul class="bullets">${ref.penalties.map((p) => `<li>${esc(p.text)}</li>`).join('')}</ul>
+        <div class="cta-row">${ctaApp(ctx)}<a class="link" href="${esc(href(ctx, ''))}#finder">Find your deadline by postcode</a></div>
+      </section>
+      ${officialSection()}
+      </div>`;
+  return page(ctx, { path, title, description, entry: 'site', structuredData: [breadcrumbSchema(ctx, [{ name: 'Home', path: '' }, { name: heading, path }])] }, body);
+}
+
 function informationPage(ctx: SiteContext): BuiltPage {
   const path = 'what-information-do-i-need/';
   const title = `What information do I need to register my rental property? | ${APP_NAME}`;
@@ -584,13 +652,7 @@ function informationPage(ctx: SiteContext): BuiltPage {
       </section>
       <section class="section" aria-labelledby="who">
         <h2 id="who" class="h2">Who must register</h2>
-        <ul class="bullets">
-          <li>${esc(ref.who_must_register.rule)}</li>
-          <li>${esc(ref.who_must_register.joint_landlords)}</li>
-          <li>${esc(ref.who_must_register.partnerships)}</li>
-          <li>${esc(ref.who_must_register.hmo)}</li>
-          ${ref.who_must_register.exceptions.map((e) => `<li>${esc(e.text)}</li>`).join('')}
-        </ul>
+        <p>${esc(ref.who_must_register.rule)} <a class="link" href="${esc(href(ctx, WHO_PATH))}">Check if you need to register</a></p>
       </section>
       ${faqHtml(faqs)}
       ${officialSection()}
@@ -738,6 +800,7 @@ export function buildPages(ctx: SiteContext): BuiltPage[] {
     ...REGIONS.map((r) => regionPage(ctx, r)),
     councilsIndexPage(ctx),
     ...COUNCIL_PAGES.map((c) => councilPage(ctx, c)),
+    whoPage(ctx),
     informationPage(ctx),
     feePage(ctx),
     privacyPage(ctx),

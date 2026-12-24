@@ -6,6 +6,7 @@ dist/
 /regions/
 /councils/
 /privacy/
+/do-i-need-to-register/
 /what-information-do-i-need/
 /landlord-database-fee/
 .env.local

@@ -7,7 +7,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { REGIONS } from '../src/lib/reference.ts';
+import { REGIONS, ref } from '../src/lib/reference.ts';
 import { formatDate } from '../src/lib/dates.ts';
 import { COUNCIL_PAGES, councilAreasIn, councilPagesIn } from '../src/lib/councils.ts';
 import { SITE_UPDATED } from '../src/config.ts';
@@ -27,6 +27,7 @@ function newestMtime(dir: string): number {
 const PAGES = [
   'index.html',
   'app/index.html',
+  'do-i-need-to-register/index.html',
   'what-information-do-i-need/index.html',
   'landlord-database-fee/index.html',
   'privacy/index.html',
@@ -73,7 +74,7 @@ describe('dist/ static output', () => {
   });
 
   it('contains the answer pages, privacy page, sitemap.xml and robots.txt', () => {
-    for (const f of ['what-information-do-i-need/index.html', 'landlord-database-fee/index.html', 'privacy/index.html', 'sitemap.xml', 'robots.txt']) {
+    for (const f of ['do-i-need-to-register/index.html', 'what-information-do-i-need/index.html', 'landlord-database-fee/index.html', 'privacy/index.html', 'sitemap.xml', 'robots.txt']) {
       expect(existsSync(join(dist, f)), f).toBe(true);
     }
   });
@@ -242,7 +243,7 @@ describe('dist/ static output', () => {
   });
 
   it('new pages have no em dashes', () => {
-    for (const f of ['index.html', '404.html', 'councils/index.html', ...COUNCIL_PAGES.map((c) => `councils/${c.slug}/index.html`)]) {
+    for (const f of ['index.html', '404.html', 'do-i-need-to-register/index.html', 'councils/index.html', ...COUNCIL_PAGES.map((c) => `councils/${c.slug}/index.html`)]) {
       expect(read(f), f).not.toMatch(/\u2014|&mdash;/);
     }
   });
@@ -260,7 +261,7 @@ describe('dist/ static output', () => {
   });
 
   it('every page footer has the feedback email link', () => {
-    expect(PAGES).toHaveLength(75);
+    expect(PAGES).toHaveLength(76);
     for (const f of PAGES) {
       const footer = /<footer[\s\S]*<\/footer>/.exec(read(f))?.[0] ?? '';
       expect(footer, f).toMatch(/<a href="mailto:feedback@landlordchecklist\.uk\?subject=[^"\s]+&amp;body=[^"\s]+">Report a bug or suggest a fix<\/a>/);
@@ -307,6 +308,26 @@ describe('dist/ static output', () => {
     expect(hero).toContain('Only the postcode is sent, to postcodes.io, to look up the region.');
     // Not duplicated lower on the page.
     expect(html.split('How privacy works').length - 1).toBe(1);
+  });
+
+  it('the who-must-register page has the data wording, and other pages link to it from their main content', () => {
+    const mainOf = (f: string) => /<main[\s\S]*<\/main>/.exec(read(f))![0];
+    const html = read('do-i-need-to-register/index.html');
+    const main = mainOf('do-i-need-to-register/index.html');
+    expect(html).toContain('<title>Do I need to register as a landlord? PRS Database rules, England</title>');
+    expect(main).toContain('<h1 class="h1">Do I need to register my rental property?</h1>');
+    const who = ref.who_must_register;
+    for (const text of [who.rule, who.joint_landlords, who.partnerships, who.hmo, who.exceptions[0]!.text, ref.jurisdiction,
+      ref.region_rules.occupied_only_during_rollout, ref.region_rules.early_registration_note, ...ref.penalties.map((p) => p.text)]) {
+      expect(main).toContain(esc(text));
+    }
+    for (const url of [who.exceptions[0]!.source, ...Object.values(ref.postcode_lookup.other_nations_links), '/app/', '/#finder']) {
+      expect(main).toContain(`href="${url}"`);
+    }
+    expect(jsonLdOf(html).map((d) => d['@type'])).toEqual(['BreadcrumbList']);
+    const linking = ['index.html', 'what-information-do-i-need/index.html', ...REGIONS.map((r) => `regions/${r.slug}/index.html`), ...COUNCIL_PAGES.map((c) => `councils/${c.slug}/index.html`)];
+    for (const f of linking) expect(mainOf(f), f).toContain('href="/do-i-need-to-register/"');
+    expect(mainOf('what-information-do-i-need/index.html')).toContain('id="who"');
   });
 
   it('the fee page shows the official examples', () => {

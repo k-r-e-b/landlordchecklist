@@ -26,6 +26,11 @@ with shell variables, e.g. `BASE_PATH=/some-path/ npm run build`. Nothing has be
 - **Also:** IndexNow key file in `public/`, new home page title and description, BreadcrumbList data on the two guide pages,
   and a source code link in the footer.
 - **Fee page:** the "First-property fee by region" table shows the estimated fee on each region's opening date and deadline, using `proRataFee`.
+- **Who must register page:** `/do-i-need-to-register/` (`whoPage` in `src/site/pages.ts`) covers joint landlords, partnerships,
+  companies and landlords abroad, HMOs, empty properties, the exception and other nations, all from `prs-reference.json`.
+  It replaces the list on `/what-information-do-i-need/`, which keeps `id="who"` for old links. The home, region and council
+  pages link to it. It leaves out lodgers, holiday lets and letting to family because the data does not cover them.
+- **No more pages for now:** add none until Search Console shows impressions or indexing data.
 - **Offline:** council pages are precached like the region pages, which adds about 350 KB (compressed) to the first visit.
 
 ## Statutory citation links (22 December 2026)
@@ -224,11 +229,12 @@ multi-page entries, so `dist/` holds complete HTML that needs no JavaScript to r
 - `/` landing: postcode finder + region dropdown, all 9 regions with live status (cards on phones, a table from md up), how it works, "Everything is free" feature list, FAQ, sources.
 - `/regions/<slug>/` ×9: unique title/description ("<Region> landlord registration deadline: <date>"), dates, client-side countdown, status, council areas, the GOV.UK-grouped checklist, fee examples for that region, FAQ, links to neighbouring regions and GOV.UK.
 - `/what-information-do-i-need/`: GOV.UK groupings and every regulation item (Schedules 2 and 3) with references.
+- `/do-i-need-to-register/`: who must register, the exception and the penalties (added 24 December 2026).
 - `/landlord-database-fee/`: £65 fee, pro-rata formula, GOV.UK's official examples next to our calculator's results, and an interactive calculator.
 - `/councils/` and `/councils/<slug>/` ×60: council and city deadline pages (added 24 December 2026).
 - `/privacy/`: local-only storage and the one optional external call (postcode lookup).
 - `/app/`: the checklist app.
-- `sitemap.xml` (all 75 pages), `robots.txt`, canonical tags, Open Graph tags, FAQPage / WebApplication / BreadcrumbList JSON-LD.
+- `sitemap.xml` (all 76 pages), `robots.txt`, canonical tags, Open Graph tags, FAQPage / WebApplication / BreadcrumbList JSON-LD.
 - Every page footer has the "not legal advice" note, the independent-tool statement, both GOV.UK links and "Information last checked: 19 December 2026".
 
 ### Features (all free)
