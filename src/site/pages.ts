@@ -516,7 +516,7 @@ function feePage(ctx: SiteContext): BuiltPage {
 function privacyPage(ctx: SiteContext): BuiltPage {
   const path = 'privacy/';
   const title = `Privacy: your details stay in your browser | ${APP_NAME}`;
-  const description = `How ${APP_NAME} keeps your data private: everything is stored in your browser, there are no accounts, and only the postcode you look up ever leaves your device.`;
+  const description = `How ${APP_NAME} keeps your data private: everything is stored in your browser, there are no accounts, and the only thing you enter that is ever sent is a postcode you look up.`;
   const body = `
       <div class="container prose-width">
       ${breadcrumb(ctx, [{ name: 'Home', path: '' }, { name: 'Privacy' }])}
@@ -530,13 +530,15 @@ function privacyPage(ctx: SiteContext): BuiltPage {
         <p>Because it lives in your browser, clearing your browser data deletes it. Use <strong>Download backup</strong> in the app to keep a copy as a file on your own device, and <strong>Restore backup</strong> to load it again. You can delete everything at any time from the app's "Backup and settings" tab.</p>
       </section>
       <section class="section" aria-labelledby="calls">
-        <h2 id="calls" class="h2">The only thing that leaves your browser</h2>
+        <h2 id="calls" class="h2">The only thing you enter that leaves your browser</h2>
         <p><strong>Postcode lookup (optional).</strong> If you use the postcode finder, only the postcode is sent to ${extLink('https://postcodes.io/', 'postcodes.io')} to find its region. You can choose your region from a list instead, which sends nothing.</p>
-        <p>That is the only external request the tool makes. No checklist details, names, addresses or dates are ever sent anywhere. There are no accounts, no payments and no sign-up.</p>
+        <p>That is the only external request the tool itself makes. No checklist details, names, addresses or dates are ever sent anywhere. There are no accounts, no payments and no sign-up.</p>
       </section>
       <section class="section" aria-labelledby="cookies">
         <h2 id="cookies" class="h2">Cookies and tracking</h2>
-        <p>We use no cookies, no analytics and no third-party scripts or fonts. The website host may keep standard server logs (such as IP addresses) when it delivers the pages.</p>
+        <p>We use no cookies and no third-party fonts. To see how many people visit, we use Cloudflare Web Analytics, a cookie-free service that gives us anonymous, aggregate pageview counts. Its script is loaded from Cloudflare and reports page visits, such as the page address, the referring site and loading times.</p>
+        <p>It does not receive your checklist or property details. Those stay 100% local in your browser and are never sent to any server.</p>
+        <p>The website host may keep standard server logs (such as IP addresses) when it delivers the pages.</p>
       </section>
       <section class="section" aria-labelledby="gov">
         <h2 id="gov" class="h2">Registering on GOV.UK</h2>

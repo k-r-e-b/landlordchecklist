@@ -10,14 +10,18 @@ import { createHash } from 'node:crypto';
 
 const root = dirname(fileURLToPath(import.meta.url));
 
-/** Content Security Policy for production builds: only postcodes.io may be contacted. */
+/**
+ * Content Security Policy for production builds. The app itself only contacts postcodes.io.
+ * The cloudflareinsights.com origins allow Cloudflare Web Analytics (cookie-free), whose beacon
+ * script Cloudflare injects at the edge; it is not part of this build.
+ */
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self' https://api.postcodes.io",
+  "connect-src 'self' https://api.postcodes.io https://cloudflareinsights.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

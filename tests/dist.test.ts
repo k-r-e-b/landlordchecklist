@@ -30,6 +30,19 @@ const PAGES = [
   ...REGIONS.map((r) => `regions/${r.slug}/index.html`),
 ];
 
+/** The exact production policy. Cloudflare injects its Web Analytics beacon at the edge, so only the CSP mentions it. */
+const EXPECTED_CSP = [
+  "default-src 'self'",
+  "script-src 'self' https://static.cloudflareinsights.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self' https://api.postcodes.io https://cloudflareinsights.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
 const read = (f: string) => readFileSync(join(dist, f), 'utf8');
 // Vitest sets NODE_ENV=test; a child `vite build` would inherit it and produce a development build
 // (import.meta.env.DEV=true, no service worker). Always build in production mode here.
@@ -154,14 +167,22 @@ describe('dist/ static output', () => {
     expect(html).toContain('£39.60');
   });
 
-  it('loads no third-party scripts, styles or fonts, and restricts connections via CSP', () => {
+  it('has no third-party scripts, styles or fonts in the build, and sets the exact CSP', () => {
     for (const f of PAGES) {
       const html = read(f);
       expect(html).not.toMatch(/<script[^>]+src="https?:/);
       expect(html).not.toMatch(/<link[^>]+rel="stylesheet"[^>]+href="https?:/);
-      expect(html).toContain("connect-src 'self' https://api.postcodes.io;");
+      const policies = [...html.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/g)].map((m) => m[1]);
+      expect(policies, f).toEqual([EXPECTED_CSP]);
       expect(html).not.toContain('lemonsqueezy');
     }
+  });
+
+  it('the privacy page discloses the cookie-free analytics', () => {
+    const html = read('privacy/index.html');
+    expect(html).toContain('We use no cookies');
+    expect(html).toContain('Cloudflare Web Analytics');
+    expect(html).not.toContain('no analytics');
   });
 
   it('region windows are a Gantt timeline from md up and stacked cards on phones, with the same data', () => {

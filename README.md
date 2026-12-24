@@ -16,7 +16,7 @@ Website: <https://landlordchecklist.uk>
 
 ## Privacy
 
-There are no accounts, cookies or analytics. Checklist data is kept in your browser's `localStorage`. The app's only external request is the optional postcode lookup, which sends the postcode to [postcodes.io](https://postcodes.io).
+There are no accounts and no cookies. The live site uses cookie-free Cloudflare Web Analytics to count pageviews; Cloudflare injects its script at the edge, so it is not in this build. Checklist data stays in your browser's `localStorage`. The app's only external request of its own is the optional postcode lookup, which sends the postcode to [postcodes.io](https://postcodes.io).
 
 ## Stack
 
