@@ -5,6 +5,12 @@
 
 export const APP_NAME = 'Landlord Register-Ready';
 
+/** Date of the latest content update, used as <lastmod> in sitemap.xml. Bump it when page content changes. */
+export const SITE_UPDATED = '2026-12-24';
+
+/** Public source code repository, linked in the footer. */
+export const SOURCE_URL = 'https://github.com/k-r-e-b/landlordchecklist';
+
 /** Where the footer's "Report a bug or suggest a fix" link sends email. Public: it appears on every page. */
 export const FEEDBACK_EMAIL = 'feedback@landlordchecklist.uk';
 

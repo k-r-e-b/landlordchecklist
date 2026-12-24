@@ -63,7 +63,7 @@ export function citationLabel(ref: string): string {
   return `Schedule ${c.schedule}, ${c.part ? `Part ${c.part}, ` : ''}paragraph ${c.paragraph}${c.letter ? `(${c.letter})` : ''}`;
 }
 
-export function scheduleUrl(schedule: ScheduleNumber, part?: PartNumber): string {
+export function scheduleUrl(schedule: 1 | ScheduleNumber, part?: PartNumber): string {
   return `${SI_BASE}/schedule/${schedule}${part ? `/part/${part}` : ''}/made`;
 }
 
@@ -80,9 +80,9 @@ export function citationLinkHtml(ref: string, opts: { className?: string } = {})
 }
 
 /** "Schedule 2" or "Schedule 3 Part 1" as a link to that Schedule or Part. */
-export function scheduleLinkHtml(schedule: 2): string;
+export function scheduleLinkHtml(schedule: 1 | 2): string;
 export function scheduleLinkHtml(schedule: 3, part?: PartNumber): string;
-export function scheduleLinkHtml(schedule: ScheduleNumber, part?: PartNumber): string {
+export function scheduleLinkHtml(schedule: 1 | ScheduleNumber, part?: PartNumber): string {
   const text = `Schedule ${schedule}${part ? ` Part ${part}` : ''}`;
   return legislationLink(scheduleUrl(schedule, part), text, part ? `Schedule ${schedule}, Part ${part}` : text);
 }

@@ -1,21 +1,23 @@
 /**
  * Prerendered public pages. Rendered to static HTML at build time by the plugin in vite.config.ts.
- * All facts come from data/prs-reference.json via src/lib/reference.ts.
+ * All facts come from data/prs-reference.json via src/lib/reference.ts, and council areas from
+ * data/councils.json via src/lib/councils.ts.
  */
-import { APP_NAME } from '../config.ts';
-import { CHECKED_DATE, GOVUK_GUIDANCE_URL, GOVUK_PRIVACY_NOTICE_URL, GOVUK_START_URL, REGIONS, SI_URL, ref, type Region } from '../lib/reference.ts';
+import { APP_NAME, SITE_UPDATED } from '../config.ts';
+import { GOVUK_GUIDANCE_URL, GOVUK_PRIVACY_NOTICE_URL, GOVUK_START_URL, REGIONS, SI_URL, ref, type Region } from '../lib/reference.ts';
 import { formatDate, formatShortDate } from '../lib/dates.ts';
 import { formatGbp, proRataFee } from '../lib/fees.ts';
 import { SECTIONS, sentenceCase } from '../lib/checklist.ts';
 import { citationLinkHtml, scheduleLinkHtml } from '../lib/citations.ts';
 import { STORAGE_PREFIX } from '../lib/store.ts';
 import { neighbouringRegions } from '../lib/regions.ts';
+import { COUNCIL_AREAS_AS_AT, COUNCIL_PAGES, areaPhrase, councilAreasIn, councilPagesIn, hasCouncilPage, type CouncilArea, type CouncilPage } from '../lib/councils.ts';
 import { barGeometry, timelineAxis } from '../lib/timeline.ts';
 import { esc, extLink } from './html.ts';
 import { canonical, href, renderPage, type PageMeta, type SiteContext } from './layout.ts';
 import { FEATURES } from './content.ts';
 import { regionOptionsHtml } from './finder-ui.ts';
-import { appPath, regionPath } from './routes.ts';
+import { COUNCILS_PATH, appPath, councilPath, regionPath } from './routes.ts';
 import { LAST_CHECKED_TEXT, LOCAL_ONLY_DETAIL, LOCAL_ONLY_LEAD, PRIVACY_PROMISE } from './notice.ts';
 
 export interface BuiltPage {
@@ -253,8 +255,8 @@ function feeSummary(ctx: SiteContext): string {
 
 function landingPage(ctx: SiteContext): BuiltPage {
   const path = '';
-  const title = `${APP_NAME}: landlord database deadlines and checklist for England`;
-  const description = `Find your region's deadline for the landlord database (Register your rental property), tick off everything GOV.UK asks for, and print a registration pack. Free and private.`;
+  const title = 'Landlord register deadline checker for England: PRS Database dates';
+  const description = `Check your PRS Database deadline by postcode. Regional landlord registration dates under the Renters' Rights Act, plus a free checklist of what GOV.UK asks for.`;
   const faqs: Faq[] = [
     { label: 'Who registers', q: 'Who has to register?', a: ref.who_must_register.rule },
     { label: 'After you submit', q: 'Do I need tenancy and safety details straight away?', a: `${ref.deadlines_after_registration.part2_rule} ${ref.deadlines_after_registration.updates_rule}` },
@@ -267,7 +269,7 @@ function landingPage(ctx: SiteContext): BuiltPage {
       <section class="hero">
         <div class="container">
           <h1 class="display">Find your landlord registration deadline</h1>
-          <p class="hero-sub">Private landlords in England must register themselves and each let property on the new landlord database. ${esc(ref.region_rules.window_length)}</p>
+          <p class="hero-sub">Private landlords in England must register themselves and each let property on the new landlord database. This is the Private Rented Sector (PRS) Database, created under the Renters' Rights Act 2025. ${esc(ref.region_rules.window_length)}</p>
           ${finderHtml()}
           ${localOnlyCallout(ctx)}
         </div>
@@ -276,6 +278,7 @@ function landingPage(ctx: SiteContext): BuiltPage {
       <section class="section" aria-labelledby="regions" id="regions-section">
         ${sectionHead('regions', 'Deadlines by region', `${REGIONS.length} regions · ${formatDate(firstRegion.registration_opens)} to ${formatDate(lastRegion.deadline)}`)}
         ${regionWindows(ctx)}
+        <p class="mt-5">Know the council but not the region? See <a class="link" href="${esc(href(ctx, COUNCILS_PATH))}">deadlines by council area</a>.</p>
       </section>
       <div class="duo">
         ${checklistPreview(ctx)}
@@ -372,6 +375,11 @@ function regionPage(ctx: SiteContext, region: Region): BuiltPage {
           <a class="link" href="${esc(href(ctx, 'landlord-database-fee/'))}">How the pro-rata fee works</a>
         </section>
       </div>
+      <section class="section" aria-labelledby="council-pages">
+        ${sectionHead('council-pages', `Council and city pages in the ${region.name} region`)}
+        ${councilPageList(ctx, region)}
+        <p class="mt-5">They all have the same ${esc(deadline)} deadline. See <a class="link" href="${esc(href(ctx, COUNCILS_PATH))}">all council and city pages</a>.</p>
+      </section>
       <section class="section" aria-labelledby="checklist">
         ${sectionHead('checklist', `What to gather for ${region.name}`, 'The same in every region')}
         <div class="faq">${govukGroupsHtml({ collapsible: true })}</div>
@@ -392,6 +400,148 @@ function regionPage(ctx: SiteContext, region: Region): BuiltPage {
       { name: `${region.name} landlord registration deadline`, path },
     ]),
   ];
+  return page(ctx, { path, title, description, entry: 'site', structuredData }, body);
+}
+
+// ---------- council and city pages ----------
+
+/** Council areas as a list, linking the ones that have their own page. */
+function councilAreaList(ctx: SiteContext, areas: readonly CouncilArea[], opts: { current?: string; dates?: boolean } = {}): string {
+  return `<ul class="features">${areas.map((a) => {
+    const name = a.slug === opts.current
+      ? `<strong>${esc(a.name)}</strong> (this page)`
+      : hasCouncilPage(a.slug) ? `<a class="link" href="${esc(href(ctx, councilPath(a.slug)))}">${esc(a.name)}</a>` : esc(a.name);
+    const dates = opts.dates
+      ? `: <a class="link" href="${esc(href(ctx, regionPath(a.region.slug)))}">${esc(a.region.name)}</a>, deadline ${esc(formatDate(a.region.deadline))}`
+      : '';
+    return `<li>${name}${dates}</li>`;
+  }).join('')}</ul>`;
+}
+
+/** Links to a region's council and city pages. */
+function councilPageList(ctx: SiteContext, region: Region): string {
+  return `<ul class="features">${councilPagesIn(region)
+    .map((p) => `<li><a class="link" href="${esc(href(ctx, councilPath(p.slug)))}">${esc(p.name)}</a>${p.isCity ? ` (in ${esc(p.area.name)})` : ''}</li>`)
+    .join('')}</ul>`;
+}
+
+function councilPage(ctx: SiteContext, council: CouncilPage): BuiltPage {
+  const { name, area, isCity } = council;
+  const region = area.region;
+  const path = councilPath(council.slug);
+  const opens = formatDate(region.registration_opens);
+  const deadline = formatDate(region.deadline);
+  const asAt = formatDate(COUNCIL_AREAS_AS_AT);
+  const title = `${name} landlord register deadline: ${deadline}`;
+  const description = `Register a let property in ${name} on the PRS Database by ${deadline} (before midnight). Opening date, the ${FEE} fee, who must register and what to gather.`;
+  const feeOpen = proRataFee(region.registration_opens);
+  const feeDeadline = proRataFee(region.deadline);
+  const areas = councilAreasIn(region);
+  const place = isCity
+    ? `${name} is in ${areaPhrase(area)}, which is in the ${region.name} region`
+    : region.slug === 'london' ? `${name} is a London borough, in the London region` : `${name} is in the ${region.name} region`;
+  const regionLink = `<a class="link" href="${esc(href(ctx, regionPath(region.slug)))}">${esc(region.name)} landlord registration deadline</a>`;
+  const faqs: Faq[] = [
+    { q: `When is the landlord register deadline in ${name}?`, a: `${deadline}. ${region.deadline_note} ${place}, and the deadline is the same across the region.` },
+    { q: `When can I register a rental property in ${name}?`, a: `The registration period for the ${region.name} region opens on ${opens}. ${ref.region_rules.early_registration_note}` },
+    { q: `Do I register with ${area.authority.replace(/^London borough of (.*)$/, '$1 council')}?`, a: `No. You register on the official GOV.UK service, not with the council. The council area only decides which region, and so which deadline, applies to the property. ${ref.access.paper}` },
+    {
+      q: `How much does it cost to register a property in ${name}?`,
+      a: `The fee is ${FEE} per property per year, the same in every council area. ${fees.rollout_prorata.applies} For a first property registered on ${opens} the pro-rata fee works out at ${formatGbp(feeOpen.gbp)}; on ${deadline} it would be ${formatGbp(feeDeadline.gbp)}.`,
+    },
+    { q: `What happens if I miss the ${name} deadline?`, a: PENALTIES_TEXT },
+  ];
+  const body = `
+      <div class="container">
+      ${breadcrumb(ctx, [{ name: 'Home', path: '' }, { name: region.name, path: regionPath(region.slug) }, { name }])}
+      <section class="section-tight">
+        <h1 class="h1">${esc(title)}</h1>
+        <p class="lead">If you let a property in ${esc(name)}, register it on GOV.UK by <strong class="text-ink">${esc(deadline)}</strong> (before midnight). ${esc(place)}.</p>
+        <div class="card facts facts-big">
+          <dl class="facts-list">
+            <div><dt>Registration opens</dt><dd>${esc(opens)}</dd></div>
+            <div><dt>Deadline</dt><dd>${esc(deadline)}</dd></div>
+            <div><dt>Status</dt><dd><span data-status="${esc(region.slug)}">See the dates</span></dd></div>
+            <div><dt>Countdown</dt><dd><span data-countdown="${esc(region.slug)}">Counted from today when JavaScript is on</span></dd></div>
+          </dl>
+        </div>
+        <p class="small muted">${esc(region.deadline_note)} GOV.UK says you can register before your region's start date.</p>
+        <div class="cta-row">${ctaApp(ctx, region)}<a class="link" href="${esc(href(ctx, ''))}#finder">Check a postcode</a></div>
+      </section>
+      <section class="section" aria-labelledby="area">
+        ${sectionHead('area', `Which properties the ${name} date covers`)}
+        <p>The deadline follows the region the property is in, not where you live. ${scheduleLinkHtml(1)} to ${extLink(SI_URL, 'SI 2026/1246')} lists the council areas in each region${isCity ? '' : `, and this page is about ${esc(areaPhrase(area))}`}. The Schedule uses council areas as they were on ${esc(asAt)}.</p>
+        <p>${esc(council.note)}</p>
+        <h3 class="h3 mt-5">Nearby in the ${esc(region.name)} region, with the same deadline</h3>
+        ${councilAreaList(ctx, council.nearby)}
+        ${council.otherRegion.length ? `<h3 class="h3 mt-5">Nearby in another region, with a different deadline</h3>
+        ${councilAreaList(ctx, council.otherRegion, { dates: true })}` : ''}
+      </section>
+      <div class="duo section">
+        <section class="card" aria-labelledby="who">
+          <h2 id="who" class="h2">Who must register</h2>
+          <p>${esc(ref.who_must_register.rule)}</p>
+          <p>${esc(ref.who_must_register.joint_landlords)}</p>
+          <p>${esc(ref.region_rules.occupied_only_during_rollout)}</p>
+          <a class="link" href="${esc(href(ctx, 'what-information-do-i-need/'))}#who">Partnerships, HMOs and the exception</a>
+        </section>
+        <section class="card" aria-labelledby="fee">
+          <h2 id="fee" class="h2">Fee for a ${esc(name)} property</h2>
+          <p class="fee-big"><span class="cur">£</span>${esc(fees.annual_fee_per_property_gbp)}</p>
+          <p class="fee-unit">per property, per year, pro-rated during the rollout</p>
+          <dl class="kv">
+            <div><dt>First property on ${esc(opens)}</dt><dd>${esc(formatGbp(feeOpen.gbp))}</dd></div>
+            <div><dt>First property on ${esc(deadline)}</dt><dd>${esc(formatGbp(feeDeadline.gbp))}</dd></div>
+          </dl>
+          <p class="small">${esc(fees.rollout_prorata.applies)}</p>
+          <a class="link" href="${esc(href(ctx, 'landlord-database-fee/'))}">How the pro-rata fee works</a>
+        </section>
+      </div>
+      <section class="section" aria-labelledby="checklist">
+        ${sectionHead('checklist', `What to gather for a property in ${name}`, 'The same in every council area')}
+        <div class="faq">${govukGroupsHtml({ collapsible: true })}</div>
+        <p class="mt-5">Track it in the <a class="link" href="${esc(href(ctx, appPath(region.slug)))}">free checklist with ${esc(region.name)} selected</a>, or read <a class="link" href="${esc(href(ctx, 'what-information-do-i-need/'))}">what information you need</a> in full.</p>
+      </section>
+      ${faqHtml(faqs)}
+      <section class="section" aria-labelledby="same-region">
+        ${sectionHead('same-region', `Council areas in the ${region.name} region`, `${areas.length} areas · ${opens} to ${deadline}`)}
+        <p>Every council area in this list has the same registration period.</p>
+        ${councilAreaList(ctx, areas, { current: isCity ? undefined : council.slug })}
+        <p class="mt-5">See the ${regionLink} page, or <a class="link" href="${esc(href(ctx, COUNCILS_PATH))}">all council and city pages</a>.</p>
+      </section>
+      ${officialSection()}
+      </div>`;
+  const structuredData = [
+    faqSchema(faqs),
+    breadcrumbSchema(ctx, [
+      { name: 'Home', path: '' },
+      { name: `${region.name} landlord registration deadline`, path: regionPath(region.slug) },
+      { name: title, path },
+    ]),
+  ];
+  return page(ctx, { path, title, description, entry: 'site', structuredData }, body);
+}
+
+function councilsIndexPage(ctx: SiteContext): BuiltPage {
+  const path = COUNCILS_PATH;
+  const title = `Landlord register deadlines by council area in England | ${APP_NAME}`;
+  const description = `Find the PRS Database registration deadline for your council area. ${COUNCIL_PAGES.length} council and city pages, grouped by region, from ${formatDate(firstRegion.deadline)} to ${formatDate(lastRegion.deadline)}.`;
+  const body = `
+      <div class="container">
+      ${breadcrumb(ctx, [{ name: 'Home', path: '' }, { name: 'Deadlines by council' }])}
+      <section class="section-tight">
+        <h1 class="h1">Landlord register deadlines by council area</h1>
+        <p class="lead">The deadline for the PRS Database depends on the region the property is in. Find the council area below to see its dates.</p>
+        <p>Not every council area has its own page yet. If yours is not linked, <a class="link" href="${esc(href(ctx, ''))}#finder">check the property's postcode</a> or open the page for its region, which lists the council areas it covers.</p>
+      </section>
+      ${REGIONS.map((r) => `<section class="section" aria-labelledby="${esc(r.slug)}">
+        ${sectionHead(r.slug, r.name, `Deadline ${formatDate(r.deadline)} (before midnight)`)}
+        <p>Registration opens on ${esc(formatDate(r.registration_opens))}. See the <a class="link" href="${esc(href(ctx, regionPath(r.slug)))}">${esc(r.name)} landlord registration deadline</a>.</p>
+        ${councilPageList(ctx, r)}
+      </section>`).join('\n      ')}
+      ${officialSection()}
+      </div>`;
+  const structuredData = [breadcrumbSchema(ctx, [{ name: 'Home', path: '' }, { name: 'Landlord register deadlines by council area', path }])];
   return page(ctx, { path, title, description, entry: 'site', structuredData }, body);
 }
 
@@ -445,7 +595,7 @@ function informationPage(ctx: SiteContext): BuiltPage {
       ${faqHtml(faqs)}
       ${officialSection()}
       </div>`;
-  return page(ctx, { path, title, description, entry: 'site', nav: 'info', structuredData: [faqSchema(faqs)] }, body);
+  return page(ctx, { path, title, description, entry: 'site', nav: 'info', structuredData: [faqSchema(faqs), breadcrumbSchema(ctx, [{ name: 'Home', path: '' }, { name: 'What information do I need?', path }])] }, body);
 }
 
 function feePage(ctx: SiteContext): BuiltPage {
@@ -510,7 +660,7 @@ function feePage(ctx: SiteContext): BuiltPage {
       ${faqHtml(faqs)}
       ${officialSection()}
       </div>`;
-  return page(ctx, { path, title, description, entry: 'site', nav: 'fee', structuredData: [faqSchema(faqs)] }, body);
+  return page(ctx, { path, title, description, entry: 'site', nav: 'fee', structuredData: [faqSchema(faqs), breadcrumbSchema(ctx, [{ name: 'Home', path: '' }, { name: 'Landlord database fee', path }])] }, body);
 }
 
 function privacyPage(ctx: SiteContext): BuiltPage {
@@ -579,6 +729,8 @@ export function buildPages(ctx: SiteContext): BuiltPage[] {
   return [
     landingPage(ctx),
     ...REGIONS.map((r) => regionPage(ctx, r)),
+    councilsIndexPage(ctx),
+    ...COUNCIL_PAGES.map((c) => councilPage(ctx, c)),
     informationPage(ctx),
     feePage(ctx),
     privacyPage(ctx),
@@ -588,7 +740,7 @@ export function buildPages(ctx: SiteContext): BuiltPage[] {
 
 export function buildSitemap(ctx: SiteContext, pages: BuiltPage[]): string {
   const urls = pages
-    .map((p) => `  <url>\n    <loc>${esc(canonical(ctx, p.path))}</loc>\n    <lastmod>${CHECKED_DATE}</lastmod>\n  </url>`)
+    .map((p) => `  <url>\n    <loc>${esc(canonical(ctx, p.path))}</loc>\n    <lastmod>${SITE_UPDATED}</lastmod>\n  </url>`)
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }

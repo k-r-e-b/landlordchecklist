@@ -9,6 +9,24 @@ The production domain is https://landlordchecklist.uk. It is the fallback origin
 in the committed `.env.production`. That file takes precedence over `.env.local` in production builds, so override a single build
 with shell variables, e.g. `BASE_PATH=/some-path/ npm run build`. Nothing has been deployed.
 
+## Council pages, 404 page and SEO fixes (24 December 2026)
+
+- **Council and city pages:** `/councils/` lists 60 pages at `/councils/<slug>/`, grouped by region. They cover every council
+  area in the West Midlands, East of England and East Midlands, and the main cities and some of the larger London boroughs elsewhere.
+- **Data:** `data/councils.json` holds every council area in Schedule 1 to SI 2026/1246, taken from the saved copy in
+  `../sources/`, plus one row per page. It holds no dates or fees: those come from `prs-reference.json` through the region.
+  `src/lib/councils.ts` throws at build time if a row names an unknown area, and tests compare the areas with `council_areas_summary`.
+- **Cities:** Cambridge, Chelmsford, Norwich and Oxford are not in the Schedule by name. Their pages say which county council area they are in.
+- **Not from the Schedule:** which areas are "nearby", which county each of the four cities is in, and mentions of areas the
+  Schedule does not list (such as Greater Manchester) are general geography, written by hand.
+- **404:** `public/404.html` is copied to `dist/` and the build then adds the hashed stylesheet, base path and CSP. Its header
+  and footer are a copy of the ones in `src/site/layout.ts`; a test fails if they drift. It is `noindex`, and is not in the sitemap or precache.
+- **Sitemap:** `<lastmod>` is `SITE_UPDATED` in `src/config.ts`. Change it when page content changes. The "Information last
+  checked" date is separate and still comes from `checked_date`.
+- **Also:** IndexNow key file in `public/`, new home page title and description, BreadcrumbList data on the two guide pages,
+  and a source code link in the footer.
+- **Offline:** council pages are precached like the region pages, which adds about 350 KB (compressed) to the first visit.
+
 ## Statutory citation links (22 December 2026)
 
 Every citation ("Sch 3 Pt 2 para 11(a)") links to that paragraph of SI 2026/1246 on legislation.gov.uk, in the checklist,
@@ -206,9 +224,10 @@ multi-page entries, so `dist/` holds complete HTML that needs no JavaScript to r
 - `/regions/<slug>/` ×9: unique title/description ("<Region> landlord registration deadline: <date>"), dates, client-side countdown, status, council areas, the GOV.UK-grouped checklist, fee examples for that region, FAQ, links to neighbouring regions and GOV.UK.
 - `/what-information-do-i-need/`: GOV.UK groupings and every regulation item (Schedules 2 and 3) with references.
 - `/landlord-database-fee/`: £65 fee, pro-rata formula, GOV.UK's official examples next to our calculator's results, and an interactive calculator.
+- `/councils/` and `/councils/<slug>/` ×60: council and city deadline pages (added 24 December 2026).
 - `/privacy/`: local-only storage and the one optional external call (postcode lookup).
 - `/app/`: the checklist app.
-- `sitemap.xml` (all 14 pages), `robots.txt`, canonical tags, Open Graph tags, FAQPage / WebApplication / BreadcrumbList JSON-LD.
+- `sitemap.xml` (all 75 pages), `robots.txt`, canonical tags, Open Graph tags, FAQPage / WebApplication / BreadcrumbList JSON-LD.
 - Every page footer has the "not legal advice" note, the independent-tool statement, both GOV.UK links and "Information last checked: 19 December 2026".
 
 ### Features (all free)

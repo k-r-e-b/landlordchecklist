@@ -3,7 +3,7 @@ import * as config from '../src/config.ts';
 
 describe('config (free v1)', () => {
   it('has no price, payment or licence settings', () => {
-    expect(Object.keys(config).sort()).toEqual(['APP_NAME', 'FEEDBACK_EMAIL', 'feedbackMailto']);
+    expect(Object.keys(config).sort()).toEqual(['APP_NAME', 'FEEDBACK_EMAIL', 'SITE_UPDATED', 'SOURCE_URL', 'feedbackMailto']);
     expect(config.APP_NAME).toBe('Landlord Register-Ready');
   });
 

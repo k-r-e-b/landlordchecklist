@@ -27,6 +27,24 @@ const CSP = [
   "form-action 'self'",
 ].join('; ');
 
+/** The CSP meta tag goes straight after the charset. */
+function addCsp(html: string): string {
+  return html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`);
+}
+
+/**
+ * public/404.html is copied to dist/ as it is, so point it at this build's hashed stylesheet and base
+ * path and add the CSP. It is not in the bundle, so the service worker does not precache it.
+ */
+function finishNotFoundPage(file: string, bundleFiles: string[], base: string): void {
+  const css = bundleFiles.filter((f) => f.endsWith('.css'));
+  if (css.length !== 1) throw new Error(`Expected one stylesheet for 404.html, found ${css.length}`);
+  const html = readFileSync(file, 'utf8')
+    .replace('href="/src/styles/main.css"', `href="/${css[0]}"`)
+    .replace(/href="\//g, `href="${base}`);
+  writeFileSync(file, addCsp(html));
+}
+
 /**
  * Renders every public page (src/site/pages.ts) to static HTML files that Vite then uses as
  * multi-page entries, so dist/ contains fully prerendered HTML. Also emits sitemap.xml and robots.txt.
@@ -55,7 +73,7 @@ function prerenderPages(ctx: SiteContext): Plugin {
       handler(html, hctx) {
         // CSP only in production output (the dev server injects inline styles/scripts for HMR).
         if (hctx.server) return html;
-        return html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`);
+        return addCsp(html);
       },
     },
     generateBundle() {
@@ -63,6 +81,8 @@ function prerenderPages(ctx: SiteContext): Plugin {
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: buildRobots(ctx) });
     },
     writeBundle(options, bundle) {
+      const outDir = options.dir ?? resolve(root, 'dist');
+      finishNotFoundPage(resolve(outDir, '404.html'), Object.keys(bundle), ctx.base);
       // Service worker with a precache list of every page and asset in this build. Only the Latin
       // upright font is precached; the other subsets are cached on first use.
       const files = Object.keys(bundle)
@@ -78,7 +98,7 @@ function prerenderPages(ctx: SiteContext): Plugin {
         hash.update(chunk.type === 'chunk' ? chunk.code : chunk.source);
       }
       const version = hash.digest('hex').slice(0, 12);
-      writeFileSync(resolve(options.dir ?? resolve(root, 'dist'), 'sw.js'), serviceWorkerSource(version, files, ctx.base));
+      writeFileSync(resolve(outDir, 'sw.js'), serviceWorkerSource(version, files, ctx.base));
     },
   };
 }

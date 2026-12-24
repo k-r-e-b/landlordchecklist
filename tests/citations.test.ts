@@ -81,6 +81,7 @@ describe('citation parsing and URLs', () => {
     expect(citationLabel('Sch 2 para 1')).toBe('Schedule 2, paragraph 1');
     expect(citationLabel('Sch 3 Pt 1 para 4')).toBe('Schedule 3, Part 1, paragraph 4');
     expect(citationLabel('Sch 3 Pt 2 para 11(a)')).toBe('Schedule 3, Part 2, paragraph 11(a)');
+    expect(scheduleUrl(1)).toBe(`${BASE}/schedule/1/made`);
     expect(scheduleUrl(2)).toBe(`${BASE}/schedule/2/made`);
     expect(scheduleUrl(3, 2)).toBe(`${BASE}/schedule/3/part/2/made`);
   });

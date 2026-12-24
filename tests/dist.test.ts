@@ -9,6 +9,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { REGIONS } from '../src/lib/reference.ts';
 import { formatDate } from '../src/lib/dates.ts';
+import { COUNCIL_PAGES, councilAreasIn, councilPagesIn } from '../src/lib/councils.ts';
+import { SITE_UPDATED } from '../src/config.ts';
+import { esc } from '../src/site/html.ts';
 
 const root = join(__dirname, '..');
 const dist = join(root, 'dist');
@@ -28,7 +31,11 @@ const PAGES = [
   'landlord-database-fee/index.html',
   'privacy/index.html',
   ...REGIONS.map((r) => `regions/${r.slug}/index.html`),
+  'councils/index.html',
+  ...COUNCIL_PAGES.map((c) => `councils/${c.slug}/index.html`),
 ];
+
+const INDEXNOW_KEY = 'fa2b70b545c1e8c50fa7d0a54a64eca6';
 
 /** The exact production policy. Cloudflare injects its Web Analytics beacon at the edge, so only the CSP mentions it. */
 const EXPECTED_CSP = [
@@ -47,6 +54,7 @@ const read = (f: string) => readFileSync(join(dist, f), 'utf8');
 // Vitest sets NODE_ENV=test; a child `vite build` would inherit it and produce a development build
 // (import.meta.env.DEV=true, no service worker). Always build in production mode here.
 const buildEnv = { ...process.env, NODE_ENV: 'production' };
+const jsonLdOf = (html: string): any[] => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]!));
 const meta = (html: string, re: RegExp) => re.exec(html)?.[1];
 
 beforeAll(() => {
@@ -134,6 +142,111 @@ describe('dist/ static output', () => {
     expect(read('robots.txt')).toMatch(/Sitemap: https?:\/\/\S+\/sitemap\.xml/);
   });
 
+  it('sitemap.xml has one entry per page, dated with the last content update', () => {
+    const sitemap = read('sitemap.xml');
+    expect(SITE_UPDATED).toBe('2026-12-24');
+    expect([...sitemap.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map((m) => m[1])).toEqual(PAGES.map(() => SITE_UPDATED));
+    expect(sitemap.match(/<loc>/g)).toHaveLength(PAGES.length);
+    expect(sitemap).not.toContain('404');
+  });
+
+  it('contains the IndexNow key file unchanged', () => {
+    const name = `${INDEXNOW_KEY}.txt`;
+    expect(read(name).trim()).toBe(INDEXNOW_KEY);
+    expect(readFileSync(join(dist, name))).toEqual(readFileSync(join(root, 'public', name)));
+  });
+
+  it('404.html is a noindex page with the shared header and footer, built assets and the CSP', () => {
+    const html = read('404.html');
+    const home = read('index.html');
+    expect(html).toContain('<meta name="robots" content="noindex" />');
+    expect(html).toContain('<h1 class="h1">Page not found</h1>');
+    const main = /<main[\s\S]*<\/main>/.exec(html)![0];
+    expect(main).toContain('href="/"');
+    expect(main).toContain('href="/app/"');
+    for (const re of [/<header[\s\S]*<\/header>/, /<footer[\s\S]*<\/footer>/]) {
+      expect(re.exec(html)?.[0]).toBe(re.exec(home)![0]);
+    }
+    const css = meta(html, /<link rel="stylesheet" href="\/([^"]+)"/)!;
+    expect(existsSync(join(dist, css)), css).toBe(true);
+    expect(html).not.toContain('/src/');
+    expect(html).not.toContain('<script');
+    expect(html).not.toContain('rel="canonical"');
+    expect(meta(html, /<meta http-equiv="Content-Security-Policy" content="([^"]*)"/)).toBe(EXPECTED_CSP);
+    expect(read('sw.js')).not.toContain('404');
+  });
+
+  it('every page links to the source code, and no page has a dead internal link', () => {
+    for (const f of [...PAGES, '404.html']) {
+      const html = read(f);
+      expect(html, f).toContain('href="https://github.com/k-r-e-b/landlordchecklist"');
+      for (const [, path] of html.matchAll(/href="(\/[^"#?]*)/g)) {
+        expect(existsSync(join(dist, path!.endsWith('/') ? `${path}index.html` : path!)), `${f} -> ${path}`).toBe(true);
+      }
+    }
+  });
+
+  it('guide, region and council pages have BreadcrumbList data ending at their canonical URL', () => {
+    for (const f of PAGES.filter((p) => !['index.html', 'app/index.html', 'privacy/index.html'].includes(p))) {
+      const html = read(f);
+      const crumbs = jsonLdOf(html).find((d) => d['@type'] === 'BreadcrumbList')?.itemListElement;
+      expect(crumbs?.[0].item, f).toBe('https://landlordchecklist.uk/');
+      expect(crumbs?.at(-1).item, f).toBe(meta(html, /<link rel="canonical" href="([^"]+)"/));
+    }
+  });
+
+  it('council pages have the right region dates, links and FAQ data', () => {
+    const sitemap = read('sitemap.xml');
+    for (const c of COUNCIL_PAGES) {
+      const { region } = c.area;
+      const html = read(`councils/${c.slug}/index.html`);
+      const deadline = formatDate(region.deadline);
+      const heading = esc(`${c.name} landlord register deadline: ${deadline}`);
+      const canonicalUrl = `https://landlordchecklist.uk/councils/${c.slug}/`;
+      expect(html).toContain(`<title>${heading}</title>`);
+      expect(html).toContain(`<h1 class="h1">${heading}</h1>`);
+      expect(html).toContain(`<link rel="canonical" href="${canonicalUrl}"`);
+      expect(sitemap).toContain(`<loc>${canonicalUrl}</loc>`);
+      expect(meta(html, /<meta name="description" content="([^"]+)"/)).toContain(deadline);
+      expect(html).toContain(`<dt>Registration opens</dt><dd>${formatDate(region.registration_opens)}</dd>`);
+      expect(html).toContain(`<dt>Deadline</dt><dd>${deadline}</dd>`);
+      expect(html).toContain('(before midnight)');
+      expect(html).toContain('£65 per property per year');
+      for (const link of [`/app/?region=${region.slug}`, '/#finder', `/regions/${region.slug}/`, '/landlord-database-fee/', '/what-information-do-i-need/', '/councils/']) {
+        expect(html, `${c.slug} ${link}`).toContain(`href="${link}"`);
+      }
+      for (const a of [...councilAreasIn(region), ...c.nearby, ...c.otherRegion]) expect(html, c.slug).toContain(esc(a.name));
+      if (c.isCity) expect(html).toContain(`${c.name} is in the ${c.area.authority} area`);
+      const faq = jsonLdOf(html).find((d) => d['@type'] === 'FAQPage');
+      expect(faq.mainEntity.length).toBeGreaterThanOrEqual(5);
+      for (const q of faq.mainEntity) {
+        expect(html, c.slug).toContain(`<summary>${esc(q.name)}</summary>`);
+        expect(html, c.slug).toContain(`<p>${esc(q.acceptedAnswer.text)}</p>`);
+      }
+    }
+  });
+
+  it('the councils index and region pages link to every council page, and the home page links to the index', () => {
+    const index = read('councils/index.html');
+    for (const r of REGIONS) {
+      const regionHtml = read(`regions/${r.slug}/index.html`);
+      expect(index).toContain(`Deadline ${formatDate(r.deadline)} (before midnight)`);
+      for (const c of councilPagesIn(r)) {
+        expect(index).toContain(`href="/councils/${c.slug}/"`);
+        expect(regionHtml).toContain(`href="/councils/${c.slug}/"`);
+      }
+    }
+    const homeMain = /<main[\s\S]*<\/main>/.exec(read('index.html'))![0];
+    expect(homeMain).toContain('href="/councils/"');
+    expect(homeMain).toContain('PRS) Database, created under the Renters\' Rights Act 2025');
+  });
+
+  it('new pages have no em dashes', () => {
+    for (const f of ['index.html', '404.html', 'councils/index.html', ...COUNCIL_PAGES.map((c) => `councils/${c.slug}/index.html`)]) {
+      expect(read(f), f).not.toMatch(/\u2014|&mdash;/);
+    }
+  });
+
   it('every page carries the not-legal-advice note, independence statement, GOV.UK links and last-checked date', () => {
     for (const f of PAGES) {
       const html = read(f);
@@ -147,7 +260,7 @@ describe('dist/ static output', () => {
   });
 
   it('every page footer has the feedback email link', () => {
-    expect(PAGES).toHaveLength(14);
+    expect(PAGES).toHaveLength(75);
     for (const f of PAGES) {
       const footer = /<footer[\s\S]*<\/footer>/.exec(read(f))?.[0] ?? '';
       expect(footer, f).toMatch(/<a href="mailto:feedback@landlordchecklist\.uk\?subject=[^"\s]+&amp;body=[^"\s]+">Report a bug or suggest a fix<\/a>/);
@@ -292,6 +405,10 @@ describe('offline support and base path', () => {
       expect(html).toMatch(/src="\/landlord-register-ready\/assets\/[^"]+\.js"/);
       expect(html).toContain('/landlord-register-ready/regions/london/"');
       expect(html).toContain('<meta property="og:image" content="https://landlordchecklist.uk/landlord-register-ready/og-image.png"');
+      const notFound = readFileSync(join(out, '404.html'), 'utf8');
+      expect(notFound).toMatch(/<link rel="stylesheet" href="\/landlord-register-ready\/assets\/[^"]+\.css"/);
+      expect(notFound).toContain('href="/landlord-register-ready/app/"');
+      expect(notFound).not.toMatch(/href="\/(?!landlord-register-ready\/)/);
       expect(readFileSync(join(out, 'sw.js'), 'utf8')).toContain('const BASE = "/landlord-register-ready/"');
     } finally {
       rmSync(out, { recursive: true, force: true });

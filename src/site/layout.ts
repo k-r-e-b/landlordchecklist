@@ -1,6 +1,6 @@
-import { APP_NAME, feedbackMailto } from '../config.ts';
-import { esc, jsonLd } from './html.ts';
-import { regionPath } from './routes.ts';
+import { APP_NAME, SOURCE_URL, feedbackMailto } from '../config.ts';
+import { esc, extLink, jsonLd } from './html.ts';
+import { COUNCILS_PATH, regionPath } from './routes.ts';
 import { INDEPENDENT_TEXT, LAST_CHECKED_TEXT, legalNoticeHtml } from './notice.ts';
 import { REGIONS } from '../lib/reference.ts';
 
@@ -139,9 +139,11 @@ export function renderFooter(ctx: SiteContext): string {
             <ul class="footer-list">
               <li><a href="${esc(href(ctx, 'what-information-do-i-need/'))}">What information do I need?</a></li>
               <li><a href="${esc(href(ctx, 'landlord-database-fee/'))}">Landlord database fee</a></li>
+              <li><a href="${esc(href(ctx, COUNCILS_PATH))}">Deadlines by council</a></li>
               <li><a href="${esc(href(ctx, 'privacy/'))}">Privacy</a></li>
               <li><a href="${esc(href(ctx, 'app/'))}">Open the checklist</a></li>
               <li><a href="${esc(feedbackMailto())}">Report a bug or suggest a fix</a></li>
+              <li>${extLink(SOURCE_URL, 'Source code on GitHub')}</li>
             </ul>
           </div>
         </div>
