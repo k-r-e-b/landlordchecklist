@@ -315,6 +315,25 @@ describe('dist/ static output', () => {
     expect(html).toContain('£39.60');
   });
 
+  it('the fee page shows the first-property fee for all 9 regions on the opening date and deadline', () => {
+    const html = read('landlord-database-fee/index.html');
+    const section = /<h3 class="h3">First-property fee by region<\/h3>[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+    const rows = [...section.matchAll(/<tr><th scope="row"><a class="link" href="([^"]+)">([^<]+)<\/a><\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)].map((m) => m.slice(1));
+    // Fixed values worked out from GOV.UK's formula, so a change in proRataFee or the dates fails here.
+    expect(rows).toEqual([
+      ['/regions/west-midlands/', 'West Midlands', '£5.34', '£21.31'],
+      ['/regions/east-of-england/', 'East of England', '£10.86', '£26.81'],
+      ['/regions/east-midlands/', 'East Midlands', '£16.38', '£32.14'],
+      ['/regions/south-east/', 'South East', '£21.48', '£37.65'],
+      ['/regions/yorkshire-and-the-humber/', 'Yorkshire and the Humber', '£26.99', '£42.97'],
+      ['/regions/north-west/', 'North West', '£32.32', '£48.48'],
+      ['/regions/north-east/', 'North East', '£37.82', '£53.98'],
+      ['/regions/london/', 'London', '£43.15', '£59.31'],
+      ['/regions/south-west/', 'South West', '£48.66', '£64.82'],
+    ]);
+    expect(section).not.toMatch(/\u2014|&mdash;/);
+  });
+
   it('has no third-party scripts, styles or fonts in the build, and sets the exact CSP', () => {
     for (const f of PAGES) {
       const html = read(f);

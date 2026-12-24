@@ -607,6 +607,7 @@ function feePage(ctx: SiteContext): BuiltPage {
     const calc = proRataFee(e.registration_date);
     return `<tr><td>${esc(formatDate(e.registration_date))}</td><td><code>${esc(e.calculation)}</code></td><td>${esc(formatGbp(e.fee_gbp))}</td><td>${esc(formatGbp(calc.gbp))}</td></tr>`;
   }).join('');
+  const regionFees = REGIONS.map((r) => `<tr><th scope="row"><a class="link" href="${esc(href(ctx, regionPath(r.slug)))}">${esc(r.name)}</a></th><td>${esc(formatGbp(proRataFee(r.registration_opens).gbp))}</td><td>${esc(formatGbp(proRataFee(r.deadline).gbp))}</td></tr>`).join('');
   const faqs: Faq[] = [
     { q: 'How much is the landlord database fee?', a: `${FEE} per property per year. ${fees.vat} ${fees.basis}` },
     { q: 'Is there a fee for registering as a landlord?', a: `No. There is no fee for ${NOT_CHARGED_FOR}.` },
@@ -641,6 +642,12 @@ function feePage(ctx: SiteContext): BuiltPage {
         <div class="table-wrap"><table class="table">
           <thead><tr><th scope="col">Registration date</th><th scope="col">Calculation</th><th scope="col">Official fee</th><th scope="col">Our calculator</th></tr></thead>
           <tbody>${examples}</tbody>
+        </table></div>
+        <h3 class="h3">First-property fee by region</h3>
+        <p>These are estimates using GOV.UK's formula, for the first property you register. You can register before your region opens. The first fee is lower because it covers fewer chargeable days: renewal is 1 year from when you registered your first property, and days before ${esc(formatDate(pr.charging_starts))} are not charged.</p>
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th scope="col">Region</th><th scope="col">Fee on the opening date</th><th scope="col">Fee on the deadline</th></tr></thead>
+          <tbody>${regionFees}</tbody>
         </table></div>
       </section>
       <section class="section" aria-labelledby="calc">

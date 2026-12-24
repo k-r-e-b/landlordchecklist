@@ -25,6 +25,7 @@ with shell variables, e.g. `BASE_PATH=/some-path/ npm run build`. Nothing has be
   checked" date is separate and still comes from `checked_date`.
 - **Also:** IndexNow key file in `public/`, new home page title and description, BreadcrumbList data on the two guide pages,
   and a source code link in the footer.
+- **Fee page:** the "First-property fee by region" table shows the estimated fee on each region's opening date and deadline, using `proRataFee`.
 - **Offline:** council pages are precached like the region pages, which adds about 350 KB (compressed) to the first visit.
 
 ## Statutory citation links (22 December 2026)
