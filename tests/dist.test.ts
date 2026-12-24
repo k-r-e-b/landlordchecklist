@@ -52,7 +52,7 @@ const meta = (html: string, re: RegExp) => re.exec(html)?.[1];
 beforeAll(() => {
   const marker = join(dist, 'index.html');
   const stale = !existsSync(marker)
-    || statSync(marker).mtimeMs < Math.max(newestMtime(join(root, 'src')), newestMtime(join(root, 'data')), statSync(join(root, 'vite.config.ts')).mtimeMs);
+    || statSync(marker).mtimeMs < Math.max(newestMtime(join(root, 'src')), newestMtime(join(root, 'data')), newestMtime(join(root, 'public')), statSync(join(root, 'vite.config.ts')).mtimeMs);
   if (stale) execSync('npx vite build', { cwd: root, stdio: 'pipe', env: buildEnv });
 });
 
@@ -88,6 +88,41 @@ describe('dist/ static output', () => {
     expect(titles.size).toBe(PAGES.length);
     expect(descs.size).toBe(PAGES.length);
     expect(canon.size).toBe(PAGES.length);
+  });
+
+  it('contains the 1200x630 PNG social preview image, under 200KB', () => {
+    const file = join(dist, 'og-image.png');
+    expect(existsSync(file)).toBe(true);
+    const png = readFileSync(file);
+    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(png.subarray(12, 16).toString('latin1')).toBe('IHDR');
+    expect(png.readUInt32BE(16)).toBe(1200);
+    expect(png.readUInt32BE(20)).toBe(630);
+    expect(png.length).toBeLessThan(200_000);
+  });
+
+  it('every page has the Open Graph image and Twitter large image card tags', () => {
+    const image = 'https://landlordchecklist.uk/og-image.png';
+    const alt = 'Landlord Register-Ready: find your England PRS Database registration deadline and prepare your documents';
+    for (const f of PAGES) {
+      const html = read(f);
+      const title = meta(html, /<title>([^<]+)<\/title>/);
+      const description = meta(html, /<meta name="description" content="([^"]+)"/);
+      expect(title && description, f).toBeTruthy();
+      const tags = [...html.matchAll(/<meta (?:property|name)="((?:og:image|twitter:)[^"]*)" content="([^"]*)"/g)].map((m) => [m[1], m[2]]);
+      // Compared as a list, so a duplicated tag fails too.
+      expect(tags, f).toEqual([
+        ['og:image', image],
+        ['og:image:width', '1200'],
+        ['og:image:height', '630'],
+        ['og:image:alt', alt],
+        ['twitter:card', 'summary_large_image'],
+        ['twitter:title', title],
+        ['twitter:description', description],
+        ['twitter:image', image],
+        ['twitter:image:alt', alt],
+      ]);
+    }
   });
 
   it('sitemap.xml lists every page canonical URL', () => {
@@ -256,6 +291,7 @@ describe('offline support and base path', () => {
       expect(html).toContain('href="/landlord-register-ready/landlord-database-fee/"');
       expect(html).toMatch(/src="\/landlord-register-ready\/assets\/[^"]+\.js"/);
       expect(html).toContain('/landlord-register-ready/regions/london/"');
+      expect(html).toContain('<meta property="og:image" content="https://landlordchecklist.uk/landlord-register-ready/og-image.png"');
       expect(readFileSync(join(out, 'sw.js'), 'utf8')).toContain('const BASE = "/landlord-register-ready/"');
     } finally {
       rmSync(out, { recursive: true, force: true });
