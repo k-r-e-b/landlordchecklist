@@ -11,7 +11,8 @@ import { createHash } from 'node:crypto';
 const root = dirname(fileURLToPath(import.meta.url));
 
 /**
- * Content Security Policy for production builds. The app itself only contacts postcodes.io.
+ * Content Security Policy for production builds. The only external host the app itself contacts is
+ * postcodes.io; its anonymous feature counts go to this site's own /api/count (public/_worker.js).
  * The cloudflareinsights.com origins allow Cloudflare Web Analytics (cookie-free), whose beacon
  * script Cloudflare injects at the edge; it is not part of this build.
  */

@@ -6,7 +6,7 @@
 export const APP_NAME = 'Landlord Register-Ready';
 
 /** Date of the latest content update, used as <lastmod> in sitemap.xml. Bump it when page content changes. */
-export const SITE_UPDATED = '2026-12-24';
+export const SITE_UPDATED = '2026-12-26';
 
 /** Public source code repository, linked in the footer. */
 export const SOURCE_URL = 'https://github.com/k-r-e-b/landlordchecklist';

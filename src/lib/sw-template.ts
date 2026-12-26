@@ -1,6 +1,6 @@
 /**
  * Service worker source, generated at build time with the list of files to precache.
- * Only same-origin GET requests are handled; postcodes.io lookups always go to the network.
+ * Only same-origin GET requests outside /api/ are handled; postcodes.io lookups always go to the network.
  */
 export function serviceWorkerSource(version: string, files: string[], base: string): string {
   return `/* Landlord Register-Ready service worker: offline support after first load. */
@@ -25,6 +25,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
+  if (url.pathname.startsWith('/api/')) return;
 
   if (req.mode === 'navigate') {
     // Network first for pages (fresh dates and copy), falling back to the cached page offline.

@@ -145,7 +145,7 @@ describe('dist/ static output', () => {
 
   it('sitemap.xml has one entry per page, dated with the last content update', () => {
     const sitemap = read('sitemap.xml');
-    expect(SITE_UPDATED).toBe('2026-12-24');
+    expect(SITE_UPDATED).toBe('2026-12-26');
     expect([...sitemap.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map((m) => m[1])).toEqual(PAGES.map(() => SITE_UPDATED));
     expect(sitemap.match(/<loc>/g)).toHaveLength(PAGES.length);
     expect(sitemap).not.toContain('404');
@@ -298,7 +298,7 @@ describe('dist/ static output', () => {
     const bar = /<div class="trust-bar" role="note" data-local-only>([\s\S]*?)<\/div>/.exec(html);
     expect(bar).not.toBeNull();
     const text = bar![1];
-    expect(text).toContain('100% local in your browser: no cloud, no servers, no account.');
+    expect(text).toContain('Stored only in your browser: no account, no cloud copy.');
     expect(text).toContain('Your checklist and details never leave this device.');
     expect(text).toMatch(/<a class="link" href="\/privacy\/">How privacy works<\/a>/);
     expect(text).toMatch(/<svg class="trust-icon"[^>]*aria-hidden="true"/);
@@ -373,6 +373,24 @@ describe('dist/ static output', () => {
     expect(html).not.toContain('no analytics');
   });
 
+  it('the privacy page discloses the feature counts, and no page claims there is no server', () => {
+    const html = read('privacy/index.html');
+    expect(html).toContain('landlordchecklist.uk/api/count');
+    expect(html).toContain('daily total per feature');
+    expect(html).toContain('Global Privacy Control');
+    for (const f of PAGES) expect(read(f), f).not.toMatch(/no servers?\b|nothing you type is sent/i);
+  });
+
+  it('ships the counting Worker at the root, limited to /api/, with no secrets', () => {
+    const worker = read('_worker.js');
+    expect(worker).toBe(readFileSync(join(root, 'public', '_worker.js'), 'utf8'));
+    expect(JSON.parse(read('_routes.json'))).toEqual({ version: 1, include: ['/api/*'], exclude: [] });
+    // The token is only ever read from the environment; no ids, keys or email addresses.
+    expect(worker.match(/\S*STATS_TOKEN\S*/g)).toEqual(['env.STATS_TOKEN)))']);
+    expect(worker).not.toMatch(/[0-9a-f]{32}|[\w.]+@[\w-]+\.\w+/i);
+    expect(read('sw.js')).not.toContain('_worker.js');
+  });
+
   it('region windows are a Gantt timeline from md up and stacked cards on phones, with the same data', () => {
     for (const f of ['index.html', 'regions/london/index.html']) {
       const html = read(f);
@@ -434,6 +452,7 @@ describe('offline support and base path', () => {
     const sw = read('sw.js');
     for (const f of PAGES) expect(sw).toContain(`"/${f.replace(/index\.html$/, '')}"`);
     expect(sw).toContain('url.origin !== self.location.origin');
+    expect(sw).toContain("if (url.pathname.startsWith('/api/')) return;");
   });
 
   it('supports a configurable base path (e.g. a GitHub Pages project site)', () => {

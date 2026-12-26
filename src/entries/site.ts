@@ -3,6 +3,7 @@ import { registerServiceWorker } from '../lib/register-sw.ts';
 import { REGIONS } from '../lib/reference.ts';
 import { getRegionBySlug, regionTiming } from '../lib/regions.ts';
 import { lookupPostcode } from '../lib/postcode.ts';
+import { count } from '../lib/count.ts';
 import { formatDate, isIsoDate, todayIso } from '../lib/dates.ts';
 import { formatGbp, proRataFee } from '../lib/fees.ts';
 import { timelineAxis, todayPosition } from '../lib/timeline.ts';
@@ -73,6 +74,7 @@ function initFinder(): void {
     out.innerHTML = '<p class="small" role="status">Looking up the postcode…</p>';
     if (button) button.disabled = true;
     const result = await lookupPostcode(input.value);
+    count('finder_postcode_lookup');
     if (button) button.disabled = false;
     input.value = result.postcode;
     out.innerHTML = postcodeResultHtml(result, todayIso(), { base, links: true });
@@ -86,6 +88,7 @@ function initFinder(): void {
   select.addEventListener('change', () => {
     const region = getRegionBySlug(select.value);
     out.innerHTML = region ? regionResultHtml(region, todayIso(), { base, links: true }) : '';
+    if (region) count('finder_region_selected');
   });
 }
 
@@ -107,7 +110,10 @@ function initFeeCalc(): void {
   };
   const today = todayIso();
   if (today > input.min) input.value = today;
-  input.addEventListener('input', update);
+  input.addEventListener('input', () => {
+    update();
+    if (isIsoDate(input.value)) count('fee_calculated');
+  });
   update();
 }
 

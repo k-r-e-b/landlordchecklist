@@ -21,8 +21,8 @@ export function printNoticeHtml(): string {
 }
 
 export const PRIVACY_PROMISE =
-  'Your details stay in your browser. We have no accounts and no server, and nothing you type is sent to us.';
+  'Your checklist stays in your browser. There are no accounts, and we never receive what you type.';
 
-/** Local-only callout shown under the landing-page finder. Consistent with /privacy/: the optional postcode lookup is the only thing sent. */
-export const LOCAL_ONLY_LEAD = '100% local in your browser: no cloud, no servers, no account.';
+/** Local-only callout shown under the landing-page finder. Consistent with /privacy/: the optional postcode lookup is the only thing entered that is sent. */
+export const LOCAL_ONLY_LEAD = 'Stored only in your browser: no account, no cloud copy.';
 export const LOCAL_ONLY_DETAIL = 'Your checklist and details never leave this device.';

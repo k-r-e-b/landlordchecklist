@@ -61,7 +61,7 @@ describe('checklist', () => {
   it('renders the checklist with all sections, the privacy promise and a 0% meter', () => {
     const { deps } = makeDeps();
     const { root } = mount(deps);
-    expect(root.textContent).toContain('Your details stay in your browser');
+    expect(root.textContent).toContain('Your checklist stays in your browser');
     for (const t of ['Property details', 'Ownership and management', 'Tenancy and occupancy', 'Safety and certificates']) {
       expect(root.textContent).toContain(t);
     }

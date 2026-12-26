@@ -17,7 +17,38 @@ Website: <https://landlordchecklist.uk>
 
 ## Privacy
 
-There are no accounts and no cookies. The live site uses cookie-free Cloudflare Web Analytics to count pageviews; Cloudflare injects its script at the edge, so it is not in this build. Checklist data stays in your browser's `localStorage`. The app's only external request of its own is the optional postcode lookup, which sends the postcode to [postcodes.io](https://postcodes.io).
+There are no accounts and no cookies. Checklist data stays in your browser's `localStorage`. The only thing you enter that leaves the browser is a postcode you choose to look up, which is sent to [postcodes.io](https://postcodes.io).
+
+The live site uses cookie-free Cloudflare Web Analytics to count pageviews; Cloudflare injects its script at the edge, so it is not in this build. It also counts, anonymously, how often features are used. The browser sends only the name of the feature to the site's own `/api/count`, at most once per feature per page load, and only a daily total per feature is stored. There are no identifiers, and no IP address, postcode, region or anything entered is stored. Browsers sending Global Privacy Control are not counted.
+
+## Usage counts
+
+`src/lib/count.ts` sends event names from the live site only (not localhost or previews). `public/_worker.js`, a Cloudflare Pages Worker, handles two endpoints; `public/_routes.json` keeps it away from static files.
+
+- `POST /api/count`: the body is one event name. It adds one to that day's total (Europe/London), up to 5,000 per event per day.
+- `GET /api/stats?days=8`: daily totals as JSON, newest first (1 to 90 days). Needs the `STATS_TOKEN` secret.
+
+Events: `finder_postcode_lookup`, `finder_region_selected`, `fee_calculated`, `app_opened`, `app_postcode_lookup`, `app_region_selected`, `landlord_type_chosen`, `checklist_item_updated`, `checklist_5_items_updated`, `property_added`, `pack_printed`, `csv_downloaded`, `backup_downloaded`, `backup_restored`. The list is in both `src/lib/count.ts` and `public/_worker.js`, and a test checks they match.
+
+Totals are kept in one D1 table, which the Worker creates if it is missing:
+
+```sql
+CREATE TABLE IF NOT EXISTS counts (day TEXT NOT NULL, event TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, event)) WITHOUT ROWID;
+```
+
+Setup in the Cloudflare dashboard:
+
+1. Create a D1 database called `landlordchecklist-counts`.
+2. In the Pages project `landlordchecklist`, go to Settings > Bindings and add a D1 binding with the variable name `DB`.
+3. In Settings > Variables and Secrets, add an encrypted secret `STATS_TOKEN` for Production, set to a long random value (for example from `openssl rand -hex 32`). Never commit it.
+4. In Settings > Runtime, set Fail open / closed to Fail open.
+5. Redeploy.
+
+Until this is done, the site works as normal and nothing is counted. To read the totals:
+
+```bash
+curl -H "Authorization: Bearer $STATS_TOKEN" "https://landlordchecklist.uk/api/stats?days=8"
+```
 
 ## Stack
 
@@ -45,7 +76,7 @@ src/site/                 Prerendered page templates
 src/app/                  Checklist app and printable pack
 src/entries/              Browser entry points
 src/styles/               Tailwind and print CSS
-public/                   Favicon, 404 page, IndexNow key and Cloudflare Pages headers
+public/                   Favicon, 404 page, IndexNow key, Cloudflare Pages headers and the usage-count Worker
 tests/                    Unit, DOM and build-output tests
 scripts/                  Optional real-browser smoke test
 vite.config.ts            Prerendering, sitemap, CSP and service worker

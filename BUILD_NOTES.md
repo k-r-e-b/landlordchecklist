@@ -9,6 +9,15 @@ The production domain is https://landlordchecklist.uk. It is the fallback origin
 in the committed `.env.production`. That file takes precedence over `.env.local` in production builds, so override a single build
 with shell variables, e.g. `BASE_PATH=/some-path/ npm run build`. Nothing has been deployed.
 
+## Anonymous usage counts (26 December 2026)
+
+- **What:** `src/lib/count.ts` sends an event name to `/api/count`; `public/_worker.js` keeps a daily total per event in D1.
+  README.md ("Usage counts") has the event list, endpoints and dashboard setup. The owner must do the setup; nothing has been deployed.
+- **Not in SPEC.md:** the owner asked for this later. It replaces the "no server, no analytics" statements in SPEC.md and in the older notes below.
+- **Referrer:** counts are sent with `referrerPolicy: 'strict-origin'`, because the page path can name a region or council.
+- **Worker exports:** only the default export, as the Workers runtime may reject other values. Tests read the event list from the source.
+- **Wording:** the privacy promise, landing page callout and `/privacy/` were updated to match.
+
 ## Council pages, 404 page and SEO fixes (24 December 2026)
 
 - **Council and city pages:** `/councils/` lists 60 pages at `/councils/<slug>/`, grouped by region. They cover every council

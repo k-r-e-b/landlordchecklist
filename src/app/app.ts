@@ -1,7 +1,8 @@
 /**
  * The checklist app (vanilla TypeScript). Renders into #app on /app/.
- * Everything is stored in localStorage. The only network call is the optional postcode lookup
- * (postcode only) to postcodes.io. Every feature is free.
+ * Everything is stored in localStorage. The only network calls are the optional postcode lookup
+ * (postcode only) to postcodes.io and anonymous feature counts (event name only, see lib/count.ts).
+ * Every feature is free.
  */
 import { ref } from '../lib/reference.ts';
 import {
@@ -19,6 +20,7 @@ import {
 } from '../lib/store.ts';
 import { CERT_STATUS_LABELS, certificateDashboard, worstCertStatus, type CertStatus } from '../lib/certificates.ts';
 import { csvFilename, exportCsv } from '../lib/csv.ts';
+import { count as countEvent, type CountEvent } from '../lib/count.ts';
 import { citationLinkHtml } from '../lib/citations.ts';
 import { esc } from '../site/html.ts';
 import { PRIVACY_PROMISE } from '../site/notice.ts';
@@ -52,6 +54,8 @@ export interface AppDeps {
   print: () => void;
   download: (filename: string, content: string, mime: string) => void;
   base: string;
+  /** Counts one use of a feature, by name only. */
+  count?: (name: CountEvent) => void;
   /** Set when localStorage is unavailable and an in-memory store is used instead. */
   storageWarning?: string;
 }
@@ -66,6 +70,8 @@ export class App {
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   /** Open checklist sections per property id, remembered in memory for this visit only. */
   private openSections = new Map<string, Set<SectionId>>();
+  /** Checklist items changed since the page loaded, only used to notice the fifth. */
+  private changedItems = new Set<string>();
 
   constructor(private root: HTMLElement, private deps: AppDeps) {
     const loaded = loadData(deps.storage);
@@ -134,6 +140,12 @@ export class App {
     return (states[item.id] ??= { status: defaultStatus(item) });
   }
 
+  private countItemChange(item: ChecklistItem): void {
+    this.changedItems.add(item.scope === 'landlord' ? item.id : `${this.active.id}:${item.id}`);
+    this.deps.count?.('checklist_item_updated');
+    if (this.changedItems.size === 5) this.deps.count?.('checklist_5_items_updated');
+  }
+
   private onInput(e: Event): void {
     const t = e.target as HTMLInputElement | HTMLTextAreaElement;
     const field = t.dataset.field;
@@ -147,6 +159,7 @@ export class App {
       else st.note = t.value;
       // No re-render while typing, so focus and caret stay put.
       this.saveSoon();
+      this.countItemChange(item);
     } else if (field === 'nickname') {
       this.active.nickname = t.value;
       this.saveSoon();
@@ -165,6 +178,7 @@ export class App {
         if (!item) return;
         this.stateFor(item).status = t.value as ItemStatus;
         this.save();
+        this.countItemChange(item);
         this.render(t.id);
         return;
       }
@@ -178,6 +192,7 @@ export class App {
         else if (t.value === OTHER) st.value = before.choice === OTHER ? st.value! : OTHER;
         else st.value = t.value;
         this.save();
+        this.countItemChange(item);
         // Re-render to show or hide the "Specify other" box; focus returns to the dropdown.
         this.render(t.id);
         return;
@@ -188,6 +203,7 @@ export class App {
         if (t.value) st.date = t.value;
         else delete st.date;
         this.save();
+        this.countItemChange(item);
         return;
       }
       case 'dateKind': {
@@ -196,11 +212,13 @@ export class App {
         if (t.value === 'eicr_expiry' || t.value === 'eic_issue') st.dateKind = t.value;
         else delete st.dateKind;
         this.save();
+        this.countItemChange(item);
         return;
       }
       case 'landlordType': {
         this.data.landlord.type = t.value as LandlordType;
         this.save();
+        this.deps.count?.('landlord_type_chosen');
         this.render(t.id);
         return;
       }
@@ -212,6 +230,7 @@ export class App {
         this.active.regionSlug = getRegionBySlug(t.value)?.slug ?? null;
         this.finderResult = null;
         this.save();
+        if (this.active.regionSlug) this.deps.count?.('app_region_selected');
         this.render(t.id);
         return;
       }
@@ -244,6 +263,7 @@ export class App {
       }
       case 'add-property':
         this.addProperty();
+        this.deps.count?.('property_added');
         return;
       case 'open-property': {
         const id = el.dataset.id;
@@ -280,13 +300,16 @@ export class App {
         return;
       case 'download-backup':
         this.deps.download(backupFilename(this.deps.now()), createBackup(this.data, this.deps.now()), 'application/json');
+        this.deps.count?.('backup_downloaded');
         this.msgs.backup = { kind: 'success', text: 'Backup downloaded. Keep the file somewhere safe.' };
         this.render();
         return;
       case 'download-csv':
         this.deps.download(csvFilename(this.deps.now()), exportCsv(this.data), 'text/csv;charset=utf-8');
+        this.deps.count?.('csv_downloaded');
         return;
       case 'print-pack':
+        this.deps.count?.('pack_printed');
         this.deps.print();
         return;
       case 'clear-all':
@@ -365,6 +388,7 @@ export class App {
     this.render('find-region');
     const result = await lookupPostcode(postcode, this.deps.fetch);
     this.busy = false;
+    this.deps.count?.('app_postcode_lookup');
     this.active.postcode = result.postcode;
     if (result.kind === 'england') this.active.regionSlug = result.region.slug;
     this.save();
@@ -394,6 +418,7 @@ export class App {
     this.data = result.data;
     this.openSections.clear();
     this.save();
+    this.deps.count?.('backup_restored');
     this.msgs.backup = {
       kind: 'success',
       text: `Backup restored: ${count(n, 'property', 'properties')}.`,
@@ -782,6 +807,7 @@ export function browserDeps(base: string): AppDeps {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     },
     base,
+    count: countEvent,
   };
 }
 
@@ -804,6 +830,7 @@ export function startBrowserApp(root: HTMLElement): App {
   if (new URLSearchParams(window.location.search).has('region')) {
     history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`);
   }
+  deps.count?.('app_opened');
   window.addEventListener('hashchange', () => {
     app.setView(viewFromHash(window.location.hash));
   });

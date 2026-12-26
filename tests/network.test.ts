@@ -13,13 +13,15 @@ const files = walk(join(__dirname, '..', 'src')).filter((f) => f.endsWith('.ts')
 const source = (suffix: string) => readFileSync(files.find((f) => f.replace(/\\/g, '/').endsWith(suffix))!, 'utf8');
 
 describe('network scope (acceptance criterion 13)', () => {
-  it('only the postcode module (and the same-origin service worker) makes requests', () => {
+  it('only the postcode module, the feature counter and the same-origin service worker make requests', () => {
     const callers = files.filter((f) => /\bfetch\s*\(|XMLHttpRequest|sendBeacon|new WebSocket|EventSource/.test(readFileSync(f, 'utf8')));
     // sw-template.ts is the offline service worker: it only re-fetches this site's own files.
-    const allowed = ['lib/postcode.ts', 'app/app.ts', 'lib/sw-template.ts'];
+    const allowed = ['lib/postcode.ts', 'app/app.ts', 'lib/sw-template.ts', 'lib/count.ts'];
     for (const f of callers) expect(allowed.some((a) => f.replace(/\\/g, '/').endsWith(a)), f).toBe(true);
     // app.ts only wraps window.fetch to pass it into the postcode module.
     expect(source('app/app.ts').match(/\bfetch\s*\(/g) ?? []).toHaveLength(1);
+    // count.ts makes one call, to this site's own endpoint.
+    expect(source('lib/count.ts').match(/\bfetch\s*\([^,]*/g)).toEqual(["fetch('/api/count'"]);
   });
 
   it('no API hosts are hard-coded in the source (the postcodes.io endpoint comes from the data)', () => {
@@ -43,5 +45,6 @@ describe('network scope (acceptance criterion 13)', () => {
     const sw = source('lib/sw-template.ts');
     expect(sw).toContain("if (req.method !== 'GET') return;");
     expect(sw).toContain('if (url.origin !== self.location.origin');
+    expect(sw).toContain("if (url.pathname.startsWith('/api/')) return;");
   });
 });

@@ -745,19 +745,21 @@ function privacyPage(ctx: SiteContext): BuiltPage {
       </section>
       <section class="section" aria-labelledby="storage">
         <h2 id="storage" class="h2">Where your information is kept</h2>
-        <p>Everything you enter in the checklist is saved in your browser's local storage on this device (under keys starting <code>${esc(STORAGE_PREFIX)}</code>). It is not sent to us or anyone else. There are no accounts and no server database.</p>
+        <p>Everything you enter in the checklist is saved in your browser's local storage on this device (under keys starting <code>${esc(STORAGE_PREFIX)}</code>). It is not sent to us or anyone else, apart from a postcode you choose to look up (see below). There are no accounts, and we keep no copy of your checklist.</p>
         <p>Because it lives in your browser, clearing your browser data deletes it. Use <strong>Download backup</strong> in the app to keep a copy as a file on your own device, and <strong>Restore backup</strong> to load it again. You can delete everything at any time from the app's "Backup and settings" tab.</p>
       </section>
       <section class="section" aria-labelledby="calls">
         <h2 id="calls" class="h2">The only thing you enter that leaves your browser</h2>
-        <p><strong>Postcode lookup (optional).</strong> If you use the postcode finder, only the postcode is sent to ${extLink('https://postcodes.io/', 'postcodes.io')} to find its region. You can choose your region from a list instead, which sends nothing.</p>
+        <p><strong>Postcode lookup (optional).</strong> If you use the postcode finder, only the postcode is sent to ${extLink('https://postcodes.io/', 'postcodes.io')} to find its region. You can choose your region from a list instead, and your choice is not sent.</p>
         <p>That is the only external request the tool itself makes. No checklist details, names, addresses or dates are ever sent anywhere. There are no accounts, no payments and no sign-up.</p>
       </section>
       <section class="section" aria-labelledby="cookies">
         <h2 id="cookies" class="h2">Cookies and tracking</h2>
         <p>We use no cookies and no third-party fonts. To see how many people visit, we use Cloudflare Web Analytics, a cookie-free service that gives us anonymous, aggregate pageview counts. Its script is loaded from Cloudflare and reports page visits, such as the page address, the referring site and loading times.</p>
-        <p>It does not receive your checklist or property details. Those stay 100% local in your browser and are never sent to any server.</p>
-        <p>The website host may keep standard server logs (such as IP addresses) when it delivers the pages.</p>
+        <p>It does not receive your checklist or property details. Those stay in your browser.</p>
+        <p>We also count, anonymously, how often features are used: for example, that the postcode checker was used, a checklist item was updated or a pack was printed. Your browser sends only the name of the feature to our own site (<code>landlordchecklist.uk/api/count</code>), at most once per feature each time you load a page. We store only a daily total per feature, in a Cloudflare database. These counts use no cookies or identifiers, and we do not store your IP address with them. They never include a postcode, a region or anything else you enter.</p>
+        <p>If your browser sends the Global Privacy Control signal, we do not count your use of features.</p>
+        <p>The website host may keep standard server logs (such as IP addresses) when it delivers the pages or receives a count.</p>
       </section>
       <section class="section" aria-labelledby="gov">
         <h2 id="gov" class="h2">Registering on GOV.UK</h2>
